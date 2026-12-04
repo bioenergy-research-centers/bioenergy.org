@@ -3,10 +3,12 @@ import axios from "axios";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { loadSkills, SKILLS_EXTENSION_ID } from "./skills.js";
 
 const MCP_SERVER_NAME = "bioenergy-datasets";
-const MCP_SERVER_VERSION = "0.2.0";
+const MCP_SERVER_VERSION = "0.3.0";
 
 const PORT = Number(process.env.PORT || 8081);
 const API_BASE_URL = process.env.API_BASE_URL;
@@ -23,6 +25,9 @@ const JSONRPC_ERROR = {
   INVALID_PARAMS: -32602,
   INTERNAL_ERROR: -32603,
 };
+
+// Skills are static files shipped with the server, read and hashed once at startup.
+const skillCatalog = loadSkills();
 
 if (!API_BASE_URL) {
   throw new Error("API_BASE_URL is required");
@@ -125,6 +130,53 @@ function formatLastPageResponse(currentPage, totalPages) {
   };
 }
 
+// Requests of the Skills extension (io.modelcontextprotocol/skills). The SDK
+// does not know these methods, so they are registered as custom handlers.
+const ListSkillsRequestSchema = z.object({
+  method: z.literal("skills/list"),
+  params: z.object({ cursor: z.string().optional() }).passthrough().optional()
+});
+
+const GetSkillRequestSchema = z.object({
+  method: z.literal("skills/get"),
+  // uri is checked in the handler so a missing one is Invalid params, not an internal error.
+  params: z.object({ uri: z.unknown().optional() }).passthrough().optional()
+});
+
+// Serve every skill file as a resource and answer skills/list and skills/get.
+// This matches what the TypeScript SDK's skills extension sends on a
+// 2025-11-25 connection, the newest protocol this SDK speaks: the extension is
+// declared in the initialize capabilities, and results carry no
+// ttlMs/cacheScope (those are required only from protocol 2026-07-28).
+function registerSkills(server) {
+  for (const file of skillCatalog.filesByUri.values()) {
+    server.registerResource(
+      file.uri,
+      file.uri,
+      { mimeType: file.mimeType },
+      async () => ({ contents: [{ uri: file.uri, mimeType: file.mimeType, text: file.text }] })
+    );
+  }
+
+  server.server.registerCapabilities({ extensions: { [SKILLS_EXTENSION_ID]: {} } });
+
+  server.server.setRequestHandler(ListSkillsRequestSchema, async () => ({
+    skills: skillCatalog.skills
+  }));
+
+  server.server.setRequestHandler(GetSkillRequestSchema, async (request) => {
+    const uri = request.params?.uri;
+    if (typeof uri !== "string") {
+      throw new McpError(ErrorCode.InvalidParams, "skills/get needs params.uri, the SKILL.md URI of a skill");
+    }
+    const skill = skillCatalog.skills.find((entry) => entry.uri === uri);
+    if (!skill) {
+      throw new McpError(ErrorCode.InvalidParams, `No skill is served at ${uri}`);
+    }
+    return { skill };
+  });
+}
+
 // Each Streamable HTTP session gets its own McpServer instance.
 // getActiveSessionId lets tool handlers resolve the transport session ID even
 // when the SDK tool-call context does not expose extra.sessionId.
@@ -140,9 +192,14 @@ function createServer(getActiveSessionId = () => null) {
         "Use search_datasets for free-text lookup by keyword. " +
         "Use next_dataset_page, previous_dataset_page, and current_dataset_page to navigate the most recent list or search results in this MCP session. " +
         "Use get_dataset only when you already know the dataset UID. " +
-        "Page numbers are 1-based. Rows controls page size."
+        "Page numbers are 1-based. Rows controls page size. " +
+        "bioenergy.org holds metadata only; the data lives in the repository named by each dataset's repository field. " +
+        "To retrieve data, use the download-brc-datasets skill (resource skill://download-brc-datasets/SKILL.md), " +
+        "which links a short access guide for each repository."
     }
   );
+
+  registerSkills(server);
 
   server.tool(
     "get_dataset",

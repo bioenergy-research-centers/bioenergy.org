@@ -62,6 +62,27 @@ Maps to:
 GET /api/datasets?page=&rows=&q=&from_date=&until_date=
 ```
 
+## Skills
+
+The server serves one skill, `download-brc-datasets`, through the [MCP Skills extension](https://modelcontextprotocol.io/extensions/skills/overview) (`io.modelcontextprotocol/skills`). bioenergy.org stores metadata only, and the skill tells an agent how to get from a dataset record to its files in the external repository named by the record's `repository` field.
+
+What is served:
+
+- `skills/download-brc-datasets/SKILL.md`: the workflow, plus a table mapping every `RepositoryEnum` value to its guide and its observed login rules.
+- `skills/download-brc-datasets/references/<slug>.md`: short access guides, one per repository or family (NCBI, JGI, proteomics, and so on). Each command in a guide was run against a real identifier from the BRC feeds on the date in its `Checked:` line. Anything not run is marked `(unverified)` or `(not run here)`.
+- `skills/download-brc-datasets/scripts/list_files.py`: a standard-library Python helper that lists and downloads files for Zenodo, Figshare, Dryad and Illinois Data Bank records.
+
+How it is served (`src/skills.js`, `registerSkills` in `src/server.js`):
+
+- Each file is a resource at `skill://download-brc-datasets/<path>`, read with `resources/read`.
+- `skills/list` and `skills/get` return the skill's frontmatter and a manifest of every file's URI, `sha256:` digest, and byte size. Files are read and hashed once at startup, so the manifest always matches the bytes served.
+- The extension is declared in the `initialize` capabilities. The SDK in use speaks protocol `2025-11-25`, so results omit `ttlMs`/`cacheScope`, which are required only from protocol `2026-07-28`. This matches what the TypeScript SDK's own skills extension (2.4.0) sends on a `2025-11-25` connection.
+- Clients that do not support the extension still see the files as ordinary resources, and the server instructions name the `SKILL.md` URI.
+
+Clients load only a skill's name and description up front, so an agent that is just browsing metadata pays for one line. An agent that needs data reads `SKILL.md`, then only the guides for its repositories.
+
+When the schema adds, renames, or removes a repository, update the table in `SKILL.md` and the guides. `npm test` checks that the table matches the `RepositoryEnum` of the newest supported schema in `api/app/schemas/`.
+
 ## Environment Variables
 
 These are required for the MCP service:
@@ -169,6 +190,14 @@ curl http://localhost:8081/mcp \
     }
   }'
 ```
+
+## Unit tests
+
+```
+cd mcp && npm test
+```
+
+Uses Node's built-in test runner. The tests need no `npm install`. They check the skill's repository table against the schema, guide coverage, and that the served manifest's digests and sizes match the files.
 
 ## Development Notes
 
