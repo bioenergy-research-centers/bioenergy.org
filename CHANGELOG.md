@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi-schema support for views and data ingest / validation to support schema migration.
 - API endpoints for schema listing and retrieval with pagination.
 - MCP server for Agentic AI access.
+- MCP server serves a `download-brc-datasets` skill through the MCP Skills extension (`io.modelcontextprotocol/skills`), with a short access guide for each repository in the schema's `RepositoryEnum` and a standard-library file-listing helper (issue 289).
 - Database migrations via Umzug, applied on every deploy by a one-shot `migrate` compose
   service before the API starts. Migrations replace `sequelize.sync()` at boot.
 - `deploy.sh`: builds, migrates, then restarts, so a failed migration leaves the running

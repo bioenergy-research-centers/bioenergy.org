@@ -26,10 +26,12 @@
 - Dataset schema support typically requires coordinated updates to:
   - API schema allowlist and snapshots under `api/app/schemas/`.
   - Client dataset-version mapping in `client/src/views/datasets/versionComponentMap.js`.
+  - The MCP `download-brc-datasets` skill, **only if** the new version adds, renames, or removes a `RepositoryEnum` value: update the repository table in `mcp/skills/download-brc-datasets/SKILL.md` and add or adjust a guide under its `references/`. `cd mcp && npm test` fails until the table matches the newest supported schema.
   - The free-text search index, **only if** the new version adds, renames, or retypes a field that should be searchable. The indexed field list is the `search_tsv` expression in `api/migrations/2026.08.11T00.10.00.search-tsvector-and-index.js`, asserted in `api/tests/migrations/search-tsvector-and-index.test.js`. Changing it requires a *new* migration that drops and recreates the column and index — an applied migration file must not be edited. While two versions are both supported, index a renamed field under both names.
 - Dataset persistence and response shaping belong in the API model layer, especially `api/app/models/dataset.model.js`. Every schema change, including adding or changing a model attribute, needs a migration in `api/migrations/`; the server does not run `sequelize.sync()`. `api/tests/integration/migrations.test.js` fails when the model and the migrated table disagree.
 - Contact form and issue-sync behavior spans `client/src/views/ContactView.vue` plus the `/api/messages` route and its supporting services.
 - MCP changes should usually be thin API-adapter changes in `mcp/src/`; business logic should stay in the API.
+- The one exception is the skill under `mcp/skills/`, served through the MCP Skills extension (`io.modelcontextprotocol/skills`). It is static reference text on retrieving data from each external repository. Keep guides short, and run any command in them against a real identifier before committing it.
 
 ## Safe change boundaries
 
@@ -80,6 +82,8 @@
 - Client watch mode: `cd client && npm run test:unit`
 - Client coverage: `cd client && npm run test:coverage`
 - Client single test file: `cd client && npx vitest run src/__tests__/components/AuthorList.test.js`
+
+- MCP tests (served skill and its repository table; no install needed): `cd mcp && npm test`
 
 - README-documented Docker test commands:
   - `docker compose -f docker-compose.dev.yml run --rm --no-deps api npx vitest run`
