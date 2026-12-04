@@ -35,8 +35,9 @@
   https://files.rcsb.org/download/3EZ8.cif        # mmCIF (preferred; .pdb missing for large entries)
   https://files.rcsb.org/download/3EZ8.cif.gz
   https://files.rcsb.org/download/3EZ8.pdb
-  https://files.rcsb.org/download/3EZ8-sf.cif     # structure factors (X-ray)
+  https://files.rcsb.org/download/3EZ8-sf.cif     # structure factors (X-ray); -sf.cif.gz also works
   ```
+  Only the `.gz` downloads report `Content-Length` to `curl -sI`, so use them when you need sizes first. RCSB publishes no checksums; check that the mmCIF parses.
 - wwPDB archive mirror for structure factors: `https://files.wwpdb.org/pub/pdb/data/structures/divided/structure_factors/ez/r3ez8sf.ent.gz`. The middle 2 letters of the ID form the subdirectory.
 - Cryo-EM maps (EMDB): `https://files.wwpdb.org/pub/emdb/structures/EMD-5148/map/emd_5148.map.gz`. Maps can be large, so check `Content-Length` with `curl -I` first.
 - CCDC: the structure-access page `https://www.ccdc.cam.ac.uk/structures/Search?Ccdcid=2233284&DatabaseToSearch=Published` loads without login. Its download control is JavaScript with a per-session `ccdc-check` token; a curl download was not attempted. Single-structure CIF download from that page needs no CSD licence according to CCDC (unverified here). Bulk or programmatic CSD access needs a licence and the CSD Python API. Supplementary CIFs are also often attached to the linked article.

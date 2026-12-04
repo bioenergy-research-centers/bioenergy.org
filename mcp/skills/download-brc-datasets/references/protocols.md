@@ -3,7 +3,7 @@
 Both host lab protocols (text, sometimes with small attachments), not data files. Published protocols are free to read. Both use **Crossref** DOIs, not DataCite DOIs, so `api.datacite.org` returns 404 for them. Use Crossref or content negotiation instead.
 
 ## Recognize it
-8 labeled records (JBEI 6 "Bio-Protocol", CABBI 1 "Bio-Protocol", GLBRC 1 "Protocols.io"):
+8 labeled records (JBEI 6 "Bio-Protocol", CABBI 1 "Bio-Protocol", GLBRC 1 "Protocols.io"). Some records with `repository: null` are protocols too: route by DOI prefix (`10.17504/` protocols.io, `10.21769/` Bio-Protocol).
 - Bio-Protocol DOI: `10.21769/BioProtoc.4862` → `https://bio-protocol.org/en/bpdetail?id=4862&type=0` (short form `bio-protocol.org/e4862`).
 - protocols.io DOI: `10.17504/protocols.io.dm6gpmr55gzp/v2` → `https://www.protocols.io/view/<slug>-dm6gpmr55gzp/v2`. The DOI suffix need not match the URL slug (`protocols.io.bf9xjr7n` → `.../targeted-proteomic-lc-ms-ms-analysis-n2bvjyeo5vk5/v1`).
 - **Label mismatch**: two JBEI records labeled "Bio-Protocol" are protocols.io DOIs.

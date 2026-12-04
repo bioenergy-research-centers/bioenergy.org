@@ -13,7 +13,7 @@ Always look at `identifier` / `dataset_url` first; GLBRC records have `dataset_u
 
 ### Recognize it
 - DOI `10.17632/<id>.<version>`, e.g. `https://doi.org/10.17632/rzpn9bck6w.1` (JBEI), `10.17632/tr37gtnjmy.1`, `10.17632/9rrfxshnm6.2` (CABBI).
-- The DOI redirects to `https://data.mendeley.com/datasets/<id>/<version>`.
+- The DOI redirects to `https://data.mendeley.com/datasets/<id>/<version>`. It may not resolve if that version was never published; query the API by `<id>` instead.
 
 ### Metadata and files (public API, no token)
 ```
@@ -28,7 +28,7 @@ curl -s 'https://data.mendeley.com/public-api/datasets/tr37gtnjmy/files?folder_i
 - `curl -L -o <filename> <download_url>`. Download URLs look like `https://data.mendeley.com/public-files/datasets/<id>/files/<file-uuid>/file_downloaded` and redirect to S3; Range works. Check the result against `sha256_hash`.
 
 ### Gotchas
-- Use the version from the DOI suffix (`.2` → `version=2`); the files of other versions can differ.
+- Use the version from the DOI suffix (`.2` → `version=2`); the files of other versions can differ. Check `versions[].available` in the dataset JSON first. If the cited version is unavailable (`26vywtfkrz` v1: `available: false`, its DOI 404s, `files?version=1` returns `{"error":404}`), use the latest available version and tell the user.
 - `https://data.mendeley.com/api/datasets/...` is a different, search-style endpoint that returned unrelated records. Use `/public-api/`.
 
 ---

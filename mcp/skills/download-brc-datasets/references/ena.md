@@ -28,7 +28,7 @@ Portal API: `P=https://www.ebi.ac.uk/ena/portal/api`. Always pass `-m 60`; some 
   `curl -s -m 60 "$P/filereport?accession=SRA010300&result=read_run&fields=run_accession,fastq_ftp,fastq_bytes,fastq_md5&format=tsv"`
 
 ## Download
-- FTP paths returned by the APIs also work over HTTPS: prefix `https://` (e.g. `https://ftp.ebi.ac.uk/pub/databases/ena/wgs/public/cax/CAXVVL01.fasta.gz`, `https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR032/SRR032208/SRR032208.fastq.gz`). HEAD (`curl -I`) returned nothing on these hosts; probe with `curl -r 0-100` instead.
+- FTP paths returned by the APIs also work over HTTPS: prefix `https://` (e.g. `https://ftp.ebi.ac.uk/pub/databases/ena/wgs/public/cax/CAXVVL01.fasta.gz`, `https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR032/SRR032208/SRR032208.fastq.gz`). HEAD (`curl -I`) returned nothing on these hosts; probe with `curl -s -r 0-100 -D - -o /dev/null <url>` instead. The total size is the number after `/` in `Content-Range` (`bytes 0-100/2849534`). That is the only size source for WGS files.
 - Single sequence FASTA: `curl -s "https://www.ebi.ac.uk/ena/browser/api/fasta/BX831739"`.
 - Whole assembly FASTA: `https://www.ebi.ac.uk/ena/browser/api/fasta/GCA_964263485.1` works but **ignores Range** and streams the whole genome (9 MB here); prefer the WGS `.fasta.gz` link.
 - Alternative for `GCA_` assemblies: NCBI Datasets v2 (`https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCA_964263485/dataset_report`, `/download?include_annotation_type=GENOME_FASTA` gives a zip). See `references/ncbi.md`.
@@ -41,6 +41,7 @@ Portal API: `P=https://www.ebi.ac.uk/ena/portal/api`. Always pass `-m 60`; some 
 - `ERZ654945` (the sugarcane record's related ID) returned 404 from the Browser API and nothing from the Portal API: it may be suppressed or private. Use the paper DOI in `has_related_ids` and the CIRAD hub URL instead.
 - An ENA-labelled record may point somewhere else entirely (CIRAD); always check `identifier`/`dataset_url` first.
 - `filereport` returns only a header line when the `result` type is wrong; that is not an error.
+- Checksums: `fastq_md5` covers FASTQ runs; WGS `.fasta.gz`/`.dat.gz` files have none published. Check those against the contig count and total length from the assembly report (NCBI Datasets `dataset_report`).
 - Many FASTQ/assembly files are large: read `fastq_bytes`/`submitted_bytes` before downloading.
 
 Checked: 2026-12-04

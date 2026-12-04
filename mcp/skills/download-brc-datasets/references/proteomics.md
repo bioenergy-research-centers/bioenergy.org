@@ -7,7 +7,7 @@ ProteomeCentral tells you which repository hosts a PXD (`datasetSummary.hostingR
 ```
 curl -s https://proteomecentral.proteomexchange.org/api/proxi/v0.1/datasets/PXD049389
 #  .title, .datasetSummary.hostingRepository ("PRIDE"), .fullDatasetLinks[] (FTP location, project URI),
-#  .datasetFiles[].value (per-file ftp:// URIs; can be empty, e.g. for jPOST)
+#  .datasetFiles[].value (per-file ftp:// URIs; can be empty, e.g. for jPOST and some MassIVE-hosted PXDs)
 ```
 (`/cgi/GetDataset?ID=<PXD>&outputMode=json` redirects here.) List by repository: `.../api/proxi/v0.1/datasets?pageSize=3&repository=iProX`.
 
@@ -27,14 +27,14 @@ curl -s https://www.ebi.ac.uk/pride/ws/archive/v3/projects/PXD049389/files/count
 curl -s https://www.ebi.ac.uk/pride/ws/archive/v3/projects/PXD049389/files/all   # fileName, fileSizeBytes, fileCategory.value, publicFileLocations[] (FTP + Aspera)
 curl -s "https://www.ebi.ac.uk/pride/ws/archive/v3/search/projects?keyword=dehydroshikimate&pageSize=3"
 ```
-Paged files: `.../files?pageSize=100&page=0`. Download over FTP or the same path over HTTPS: `ftp://ftp.pride.ebi.ac.uk/pride/data/archive/2024/10/PXD049389/` = `https://ftp.pride.ebi.ac.uk/pride/data/archive/2024/10/PXD049389/<file>` (HTTPS range GET works). For bulk, use Aspera (`prd_ascp@fasp.ebi.ac.uk:pride/data/archive/...`, needs `ascp`, not run here).
+Paged files: `.../files?pageSize=100&page=0`. Older projects have empty `checksum` fields (0 of 24 for PXD001795). For PRIDE-generated `.gz` files under `generated/`, `fileSizeBytes` is the uncompressed size (3,869,323 listed vs 503,277 on the server), so take real sizes from `curl -sI` `Content-Length`. Download over FTP or the same path over HTTPS: `ftp://ftp.pride.ebi.ac.uk/pride/data/archive/2024/10/PXD049389/` = `https://ftp.pride.ebi.ac.uk/pride/data/archive/2024/10/PXD049389/<file>` (HTTPS range GET works). For bulk, use Aspera (`prd_ascp@fasp.ebi.ac.uk:pride/data/archive/...`, needs `ascp`, not run here).
 
 ## MassIVE (UCSD)
 ```
 curl -s https://massive.ucsd.edu/ProteoSAFe/proxi/v0.1/datasets/MSV000094089   # title, datasetLink[] incl. FTP location
-curl -s "https://datasetcache.gnps2.org/datasette/database/filename.csv?dataset__exact=MSV000094089&_size=50"  # file list with sizes (GNPS2 cache)
+curl -s "https://datasetcache.gnps2.org/datasette/database/filename.csv?dataset__exact=MSV000094089&_size=max"  # file list with sizes (GNPS2 cache)
 ```
-The MassIVE PROXI response is ISO-8859-1 encoded, so decode it as latin-1 (it is not valid UTF-8). FTP paths carry a volume prefix: take the exact path from `datasetLink`, e.g. `ftp://massive.ucsd.edu/v07/MSV000094089`, not `ftp://massive.ucsd.edu/MSV000094089`. The FTP was not reachable from the test host (port 21 timeout) `(unverified)`. The HTTPS single-file endpoint `…/ProteoSAFe/DownloadResultFile?file=f.<MSV>/<path>&forceDownload=true` only returned HTTP 429 in testing `(unverified)`. Human page: `https://massive.ucsd.edu/ProteoSAFe/dataset.jsp?accession=<MSV>`.
+Use `_size=max` (the server caps it; 65 rows came back in one page here) and follow `next` in the `.json` form if present; `_size=50` silently cuts at 50. The cache has no checksums, and it can list the same runs under both `ccms_peak/` and `peak/`, so dedupe before summing sizes. The MassIVE PROXI response is ISO-8859-1 encoded, so decode it as latin-1 (it is not valid UTF-8). FTP paths carry a volume prefix: take the exact path from `datasetLink`, e.g. `ftp://massive.ucsd.edu/v07/MSV000094089`, not `ftp://massive.ucsd.edu/MSV000094089`. ProteomeCentral may give the same path on `massive-ftp.ucsd.edu`. The FTP was not usable from the test hosts (port 21 timeout once, `421` refusal another time) `(unverified)`. The HTTPS single-file endpoint `…/ProteoSAFe/DownloadResultFile?file=f.<MSV>/<path>&forceDownload=true` returned HTTP 429 in every test, so no scripted download route was confirmed. Give the user the FTP path for a desktop FTP client, plus the dataset page. Human page: `https://massive.ucsd.edu/ProteoSAFe/dataset.jsp?accession=<MSV>`.
 
 ## jPOST
 ```
@@ -46,7 +46,7 @@ Anonymous FTP: `ftp://ftp.jpostdb.org/JPST000200/` (listing verified). Page: `ht
 Public files are listed in the ProteomeCentral record (`datasetFiles`) as `http://download.iprox.org/IPX…/IPX…/<file>`. A range GET on one public file returned 206 with **no login** and no Aspera. This was a single observation, and the schema says iProX needs a login plus the IBM Aspera Connect client, so expect that for private or large data. iProX PROXI: `https://www.iprox.cn/proxi/datasets/PXD082106?resultType=full`.
 
 ## Panorama Public (panoramaweb.org, LabKey)
-- `<name>.url` short links redirect to `…/Panorama Public/<year>/<folder>/project-begin.view`. Follow the redirect with `curl -sI`.
+- `<name>.url` short links redirect to `…/Panorama Public/<year>/<folder>/project-begin.view` (the `Location` may be relative and end in `begin.view?`). Follow the redirect with `curl -sI`.
 - File listing (JSON) for public folders: `https://panoramaweb.org/_webdav/Panorama%20Public/<year>/<folder>/@files/?method=JSON` (`.files[]` has `text`, `href`, `size`, `collection`). Recurse into subfolders (`RawFiles/`, …). Download with a GET on `https://panoramaweb.org` + `href` (verified with a range GET). WebDAV `PROPFIND` returned 401 anonymously, so use `?method=JSON`.
 - Older JBEI folders (`/labkey/project/JBEI/…`, and both `goo.gl` targets) are **not** under Panorama Public. They show a Sign In page or 404 anonymously. Look for a PXD in `has_related_ids`/paper and use PRIDE or ProteomeCentral instead.
 
@@ -64,7 +64,7 @@ Public files are listed in the ProteomeCentral record (`datasetFiles`) as `http:
 - PRIDE legacy numeric ids (`17168`, `17169`, `17170`) return 404 on the v3 API. The web page loads (it is a single-page app). Fall back to the paper in `relatedItem`.
 - `has_related_ids` can list a *different* PXD than the URL (e.g. record `PXD062361` lists `PXD059132`, and both share one title). Treat both as candidates.
 - `goo.gl` links still redirected on the check date, but Google has been retiring them. If one dies, search panoramaweb.org by title.
-- Rate limits: panoramaweb.org and massive.ucsd.edu both returned HTTP 429 after a few quick requests. Pause between calls.
+- Rate limits: panoramaweb.org and massive.ucsd.edu both returned HTTP 429, once after only two requests a minute apart (other agents may share your IP). Wait at least 60 s after a 429 and make one retry, then report the access path instead.
 - Prefer the PX record over the repository UI for "which files exist". Each file's `ftp://` URI is listed there.
 
 Checked: 2026-12-04

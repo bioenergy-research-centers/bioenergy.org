@@ -13,7 +13,7 @@ University of Illinois Urbana-Champaign's data repository, and the home of most 
   ```
   curl -s https://api.datacite.org/dois/10.13012/B2IDB-4585804_V1
   ```
-  This gives title, creators, description, and `relatedIdentifiers` (paper DOI and GitHub code links). It does NOT list files.
+  This gives title, creators and description, and sometimes `relatedIdentifiers` (paper DOI, code links, which may be GitHub or a DOE CODE `10.11578/dc.*` DOI; see `references/osti.md`). It can be empty: then the paper is only in the bioenergy.org record's `relatedItem`. It does NOT list files.
   CSL-JSON also works: `curl -LH "Accept: application/vnd.citationstyles.csl+json" https://doi.org/10.13012/B2IDB-4585804_V1`
 - File list: `https://databank.illinois.edu/datasets/IDB-4585804.json` **(unverified: HTTP 403 from our test host)**. Per the app's source (github.com/medusa-project/databank, `app/views/datasets/show.json.jbuilder`, `Datafile#as_json`), released datasets return `datafiles[]` with `web_id`, `binary_name` and `binary_size`.
 - Helper: `python3 scripts/list_files.py 10.13012/B2IDB-4585804_V1` tries the `.json` endpoint. On a 403 it prints an error with the landing URL.

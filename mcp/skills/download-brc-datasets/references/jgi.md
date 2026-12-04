@@ -15,6 +15,7 @@ Current feeds hold 84 JGI-family records: Genome Portal 41, Data Portal 33, GOLD
 - `img.jgi.doe.gov/cgi-bin/m|mer/main.cgi?section=TaxonDetail&taxon_oid=3300000145`: IMG/M genome or metagenome. A 10-digit `taxon_oid` (`33000…` metagenomes, `2…` isolates) also appears bare or as "Taxon Object ID 3300002523" in `has_related_ids`.
 - GOLD ids: `Gs0142514` (`gold.jgi.doe.gov/studies?id=…`), `Gc01746`, `Gi0021863` (`gold.jgi.doe.gov/project?id=…`), `Gm00278`, `Gb0051458…`, and `Gp0586831` (seen in NCBI). Gs is a study and Gp a sequencing project (Ga is an analysis project). Gc/Gi/Gm/Gb are older GOLD id forms (prefix meanings not re-checked here).
 - `has_related_ids` strings such as `"Project ID: 1126255"`, `"Proposal ID: 503004"`, `"project ID 1036230"`: JGI sequencing-project and proposal numbers. Strip the label and keep the number.
+- Check `bibliographicCitation`: for some GLBRC records it holds the only concrete link (`data.jgi.doe.gov/search?...expanded=OTHER_AP-1317813`), with the analysis-project id.
 - Opaque ids (`text:f474419dc65f`) or generic URLs (`http://jgi.doe.gov`, `https://img.jgi.doe.gov/`, `http://genome.jgi.doe.gov/`, `perma.cc/…`): the record doesn't say where the data is. Use `has_related_ids` (IMG taxon ids, project or proposal ids, INSDC accessions) and the paper in `relatedItem`.
 
 ## Get metadata and file lists
@@ -58,6 +59,8 @@ These mappings follow JGI naming conventions and were not checked live (Cloudfla
 - Feed label ≠ portal: 41 "Genome Portal" records point to genome., img., mycocosm. and phytozome hosts, and both CABBI "Genome Portal" records point to data.jgi.doe.gov. One "JGI Data Portal" record points to `switchgrassgenomics.org`, and one to a CTAB protocol page on `my.jgi.doe.gov`.
 - JGI ids don't line up across systems: for Penicillium biforme, the feed's related id `1289827` differs from the `jgiProjectId 1289921` in NCBI's link. Expect separate sequencing-project and analysis-project numbers, and try each.
 - A proposal (`Proposal ID`, award DOI) covers many projects. Narrow it by organism or title.
+- Don't search NCBI by a bare JGI number: `1317813` matched an unrelated BioProject (`PRJNA1317813`). JGI deposits public copies at NCBI, often one BioProject per sample. When `has_related_ids` has no INSDC accession, an SRA title search (`esearch db=sra term="<organism or project title>"`) found candidate JGI runs in the trial, but confirm the match (submitter JGI, same organism and proposal) before offering them.
+- A bare IMG `taxon_oid` (`3300017790`) with no INSDC ids has no confirmed public route outside JGI's blocked hosts: give the user the IMG link for a browser session with a JGI login.
 - `http://genomesonline.org/…` (GOLD's old domain) appears as an identifier. Use the GOLD ids in `has_related_ids`.
 
 Checked: 2026-12-04

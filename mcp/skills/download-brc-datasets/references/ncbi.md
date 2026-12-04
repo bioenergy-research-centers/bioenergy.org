@@ -35,30 +35,33 @@ E-utilities base: `E=https://eutils.ncbi.nlm.nih.gov/entrez/eutils`. Add `&retmo
     ```
   - ENA mirror, often simpler and gives FASTQ URLs + sizes (works for SRA, SRP, PRJNA accessions):
     ```
-    curl -s -m 60 "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRA010300&result=read_run&fields=run_accession,library_strategy,fastq_ftp,fastq_bytes&format=tsv"
+    curl -s -m 60 "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRA010300&result=read_run&fields=run_accession,library_strategy,fastq_ftp,fastq_bytes,fastq_md5&format=tsv"
     ```
 - **BioProject**: PRJ accession → UID via esearch, then summary and links.
   ```
   curl -s "$E/esearch.fcgi?db=bioproject&term=PRJNA738506&retmode=json"        # -> 738506
   curl -s "$E/esummary.fcgi?db=bioproject&id=738506&retmode=json"
-  curl -s "$E/elink.fcgi?dbfrom=bioproject&db=sra&id=738506&retmode=json"       # linkname bioproject_sra
+  curl -s "$E/elink.fcgi?dbfrom=bioproject&db=sra&id=738506&retmode=json"       # linkname bioproject_sra (SRA UIDs; for a run table use the esearch+history recipe above)
   curl -s "$E/elink.fcgi?dbfrom=bioproject&db=biosample&id=738506&retmode=json" # bioproject_biosample
   ```
   Numeric identifiers (`1273943`) are already UIDs: `esummary db=bioproject id=1273943` → `PRJNA1273943`.
+  Compare the esummary `project_title` with the bioenergy.org title. A mismatch can mean the record points at a sibling project (for example the fungal ITS project on a "bacterial communities" record); tell the user.
 - **Assemblies** (`GCA_…`/`GCF_…`): NCBI Datasets v2 REST, no install:
   `curl -s "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCA_012851095/dataset_report"`
 
 ## Download
-- **GenBank**: efetch `rettype=fasta|gb` as above; batch with comma-separated `id=BX831739,EF413031`. For WGS sets, fetch contigs by the range in the master record (`id=JBGIYV010000001`), or use the assembly (`GCA_`) via Datasets: `https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/<GCA>/download?include_annotation_type=GENOME_FASTA` (returns a zip).
+- **GenBank**: efetch `rettype=fasta|gb` as above; batch with comma-separated `id=BX831739,EF413031`. Batches work for `runinfo` too (`id=SRX…,SRX…`), but count the rows against your input and re-query any missing accession alone. One trial run dropped two of five once, though a re-run returned all five. NCBI publishes no checksums for efetch output. For WGS sets, fetch contigs by the range in the master record (`id=JBGIYV010000001`), or use the assembly (`GCA_`) via Datasets: `https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/<GCA>/download?include_annotation_type=GENOME_FASTA` (returns a zip).
 - **GEO supplementary files**: HTTPS (or FTP) directory per series; replace the last 3 digits with `nnn` (`GSE6893` → `GSE6nnn`, `GSE218642` → `GSE218nnn`):
   ```
   https://ftp.ncbi.nlm.nih.gov/geo/series/GSE6nnn/GSE6893/suppl/               # listing
-  https://ftp.ncbi.nlm.nih.gov/geo/series/GSE6nnn/GSE6893/suppl/filelist.txt   # names, sizes inside _RAW.tar
+  https://ftp.ncbi.nlm.nih.gov/geo/series/GSE6nnn/GSE6893/suppl/filelist.txt   # only when a _RAW.tar exists; 404 otherwise
   ```
+  The directory listing rounds sizes (`4.1M`); for exact bytes, read `Content-Length` from `curl -sI`. GEO publishes no checksums.
   Siblings: `matrix/` (series matrix), `soft/`, `miniml/`. `https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE6893&format=file` redirects to `suppl/GSE6893_RAW.tar` (209 MB here; check size first). Raw reads behind GEO are in SRA (follow the `bioproject` field).
 - **SRA reads**:
   - Light: FASTQ from the ENA mirror (`fastq_ftp` column; prefix `https://`, e.g. `https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR032/SRR032208/SRR032208.fastq.gz`). Not every NCBI run is mirrored.
   - Locate the `.sra` object on NCBI's cloud: `curl -s "https://locate.ncbi.nlm.nih.gov/sdl/2/retrieve?acc=SRR14833173&location=s3.us-east-1"` → `https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR14833173/SRR14833173` (public, plain HTTPS GET; size and md5 included).
+  - The runinfo `download_path` points to the SRA "Lite" object (`…SRR25533788.lite.1`), which has simplified quality scores. For original qualities use the ENA FASTQ or the normalized `.sra` from the locate call above.
   - Heavy: sra-tools `prefetch SRR… && fasterq-dump SRR…` converts `.sra` to FASTQ (needs disk ~ several × `size_MB`).
 
 ## Optional tools

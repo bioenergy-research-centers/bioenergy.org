@@ -23,7 +23,7 @@ Base `https://public-registry.jbei.org/rest` (JSON, no login).
   ```
   curl -s https://public-registry.jbei.org/rest/file/17498/sequence/genbank
   ```
-  `fasta` also works in place of `genbank`. Loop over the folder's entries to fetch all of them.
+  `fasta` also works in place of `genbank`. Loop over the folder's entries with `hasSequence: true` (strain entries usually have none; 17 of 27 in folder 355). Sizes and checksums are not known until fetched. The GenBank `LOCUS` name is cut to 10 characters (`JPUB_01025`), so name saved files from `partId` or the `ACCESSION` line.
 - No anonymous bulk export endpoint was found. Search (`/rest/search`) and part details (`/rest/parts/<id>`) return 403 without login.
 - Physical material: search Addgene by the plasmid name or the paper (Addgene pages such as `https://www.addgene.org/63674/` are public), or contact the JBEI authors in `creator`.
 

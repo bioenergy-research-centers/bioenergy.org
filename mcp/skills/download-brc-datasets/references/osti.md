@@ -24,8 +24,19 @@ The DOE Office of Scientific and Technical Information **catalogs** DOE-funded o
   - `purl/2409191` → `https://www.glbrc.org/databases_and_software/nmrdatabase/`
   - `purl/1661467` → `https://release.my.emsl.pnnl.gov/released_data/2061884` (EMSL)
   - `purl/code-169860` → `https://github.com/BioSTEAMDevelopmentGroup/BLocS`
-  Then use the guide for that host. Journal-article records may have no fulltext (`purl/1328560` → 404).
+  Then use the guide for that host. For a journal-article record, `fulltext` is the paper itself (a PDF, HTTP 200) or 404 (`purl/1328560`), never data. Don't hand the paper over as the dataset.
 - No bulk download from OSTI itself.
+- A `dataset_url` that is a single file, such as a journal supplement (`static-content.springer.com/esm/…/MediaObjects/…xlsx`), is the data. Check its size with `curl -sI`, then fetch it with `curl -L -O`.
+
+## ORNL LabKey (CBI)
+72 CBI records have `dataset_url` on `labkey.ornl.gov/labkey/CBI/<group>/<public folder>/<dataset>/project-begin.view` (folder spelling varies: `PUBLIC_DATA`, `Public_Data`, `public_data`, `Public%20Data`). The page itself shows a Sign In link, but public folders list and download anonymously through LabKey's WebDAV JSON (checked on 5 random records, 2026-12-04):
+```
+# take the path between /labkey/ and /project-begin.view
+curl -s "https://labkey.ornl.gov/labkey/_webdav/CBI/Tsai/public_data/Plant_sulfate_transporter_protein_sequences_for_phylogenetic_analysis/@files/?method=JSON"
+```
+- `.files[]` has `text` (name), `size`, `collection` (true for a subfolder), and `href`. Recurse into collections by adding the subfolder name before `/?method=JSON`.
+- Download: `curl -L -o <name> "https://labkey.ornl.gov<href>"` (range requests work). No checksums are published.
+
 
 ## Optional tools
 - None needed for a single record; the JSON API above is enough.
