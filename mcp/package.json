@@ -7,9 +7,9 @@
     "start": "node src/server.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "axios": "^1.8.0",
     "express": "^4.21.0",
-    "zod": "^3.25.0"
+    "zod": "^4.6.6"
   }
 }
