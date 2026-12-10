@@ -148,3 +148,8 @@
 - When search parameters change, update both the API query handling and the client store/router serialization together.
 - Contact form submissions flow through `/api/messages`, including Cloudflare Turnstile validation, markdown formatting, and GitHub issue synchronization.
 - There is expected error-path logging in tests (`console.error` output for search and Turnstile failures); that noise is documented in the README and does not automatically indicate a broken test run.
+
+## LLMS.txt
+
+- Update `client/public/llms.txt` whenever a change affects a feature, workflow, endpoint, or other behavior described there.
+- Keep the file aligned with the current user-facing functionality; remove or revise outdated descriptions when features change or are removed.
