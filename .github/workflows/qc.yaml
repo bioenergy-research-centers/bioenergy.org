@@ -114,3 +114,21 @@ jobs:
 
             - name: Run client tests with coverage
               run: npx vitest run --coverage
+
+    mcp-tests:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: mcp
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                node-version: 24
+
+            # The repository-guide tests import only node: built-ins, so no install is needed.
+            - name: Run MCP tests
+              run: npm test
