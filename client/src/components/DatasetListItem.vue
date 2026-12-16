@@ -1,9 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import AuthorList from '@/components/AuthorList.vue';
-import { pluralizeAuthors } from '@/utils/pluralize';
 import { sanitizeDatasetHtml } from '@/utils/sanitizeDatasetHtml';
-import { selectVisibleCreators } from '@/utils/visibleCreators';
 
 const searchAuthorMaxVisible = 3;
 
@@ -57,14 +55,6 @@ const matchingFields = computed(() => hasVisibleMatch.value ? [] :
   })
 );
 
-// Creators not shown in the trimmed author list. A matched author past the first three is
-// shown, so is not counted here.
-const hiddenAuthorCount = computed(() => {
-  const creators = props.item.creator;
-  if (!Array.isArray(creators)) return 0;
-  return creators.length - selectVisibleCreators(creators, searchAuthorMaxVisible, highlights.value.creators).length;
-});
-
 const truncateMiddle = (str, maxStart = 100, maxEnd = 50) => {
   if (str.length <= maxStart + maxEnd) return str;
   return str.slice(0, maxStart) + "…" + str.slice(-maxEnd);
@@ -92,16 +82,10 @@ const truncateMiddle = (str, maxStart = 100, maxEnd = 50) => {
       <div class="fs-6 fw-light">
         <AuthorList
           :creators="item.creator"
+          :organizational-creators="item.organizational_creators"
           :max-visible="searchAuthorMaxVisible"
           :highlighted-names="highlights.creators"
         />
-        <span
-          v-if="hiddenAuthorCount > 0"
-          class="small text-muted"
-        >
-          +{{ hiddenAuthorCount }} more
-          {{ pluralizeAuthors(hiddenAuthorCount) }}
-        </span>
       </div>
     </div>
 

@@ -24,6 +24,7 @@ module.exports = (sequelize, Sequelize) => {
         brc: jsonData.brc ?? null,
         title: jsonData.title ?? null,
         creator: jsonData.creator ?? [],
+        organizational_creators: jsonData.organizational_creators ?? [],
         description: jsonData.description ?? null,
         analysisType: jsonData.analysisType ?? null,
         repository: jsonData.repository ?? null,

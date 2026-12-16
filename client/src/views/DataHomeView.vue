@@ -6,7 +6,6 @@ import { onMounted, onBeforeUnmount, ref, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import DatasetDataService from "../services/DatasetDataService";
 import { useSearchStore } from '@/store/searchStore';
-import { pluralizeAuthors } from '@/utils/pluralize';
 import { sanitizeDatasetHtml } from '@/utils/sanitizeDatasetHtml';
 
 import heroBg from "@/assets/hero-bg.png";
@@ -426,15 +425,9 @@ const applySuggestedQuery = () => {
                   <div class="card-author mb-3 text-start">
                     <AuthorList
                       :creators="result.creator"
+                      :organizational-creators="result.organizational_creators"
                       :max-visible="recentDatasetAuthorMaxVisible"
                     />
-                    <span
-                      v-if="Array.isArray(result.creator) && result.creator.length > recentDatasetAuthorMaxVisible"
-                      class="small text-muted"
-                    >
-                      +{{ result.creator.length - recentDatasetAuthorMaxVisible }} more
-                      {{ pluralizeAuthors(result.creator.length - recentDatasetAuthorMaxVisible) }}
-                    </span>
                   </div>
                   <p class="card-text text-start fst-italic">
                     <span

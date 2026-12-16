@@ -21,6 +21,11 @@
  *           type: array
  *           items:
  *             type: object
+ *         organizational_creators:
+ *           type: array
+ *           description: Organizational creators in source order.
+ *           items:
+ *             type: object
  *         description:
  *           type: string
  *           nullable: true
