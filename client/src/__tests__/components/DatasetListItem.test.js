@@ -45,8 +45,8 @@ describe('DatasetListItem', () => {
   });
 
   it('shows a matched author past the first three and counts only the hidden ones', () => {
-    const wrapper = render({ highlights: { creators: ['Quill'] } });
-    expect(wrapper.find('mark').text()).toBe('Quill');
+    const wrapper = render({ highlights: { creators: ['Di'] } });
+    expect(wrapper.find('mark').text()).toBe('Di');
     expect(wrapper.text()).toContain('+1 more');
   });
 

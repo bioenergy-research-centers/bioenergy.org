@@ -31,6 +31,16 @@ describe("Dataset model", () => {
     });
   });
 
+  it("adds ordered organizational creators to the list item and keeps contributors on the detail record", async () => {
+    const organizational_creators = [{ organizationName: "Lab B" }, { organizationName: "Lab A" }];
+    const contributors = [{ name: "Alex Lee", contributorType: "Editor" }];
+    const dataset = Dataset.build({ json: { organizational_creators, contributors } });
+    const item = dataset.toClientListItemJSON();
+    expect(item).toMatchObject({ creator: [], organizational_creators });
+    expect(item).not.toHaveProperty("contributors");
+    expect(await dataset.toClientJSON()).toMatchObject({ organizational_creators, contributors });
+  });
+
   describe("json field sanitization", () => {
     it("sanitizes string values through the model setter", () => {
       const instance = Dataset.build({

@@ -1,6 +1,7 @@
 <script setup>
   import { ref, computed } from 'vue';
   import OrganismLink from '@/components/OrganismLink.vue';
+  import ContributorList from '@/components/ContributorList.vue';
   import AuthorList from '@/components/AuthorList.vue';
   import RelatedIdentifiers from '@/components/RelatedIdentifiers.vue';
   import RelatedItems from '@/components/RelatedItems.vue';
@@ -71,7 +72,8 @@
   <div class="row mt-4">
     <div class="col-12 col-md">
       <h2 class="subsection-header display-6" v-html="sanitizeDatasetHtml(selectedResult?.title)"></h2>
-      <AuthorList :creators="selectedResult.creator"/>
+      <AuthorList :creators="selectedResult.creator" :organizational-creators="selectedResult.organizational_creators" />
+      <ContributorList :contributors="selectedResult.contributors" />
 
     </div>
   </div>
