@@ -51,8 +51,11 @@ const db = require("./app/models");
 const { assertNoPendingMigrations } = require("./app/db/migrator");
 
 // register routes after global middleware
-// simple route
 app.get("/", (req, res) => {
+  // add link relation types for web services
+  // https://datatracker.ietf.org/doc/html/rfc8631
+  // https://datatracker.ietf.org/doc/html/rfc8288
+  res.links({ "service-desc": "/openapi.json", "service-doc": "/api-docs/" });
   res.json({ message: "Welcome to bioenergy.org." });
 });
 
@@ -87,6 +90,11 @@ const options = {
 };
 
 const specs = swaggerJsdoc(options);
+// machine-readable API docs
+app.get("/openapi.json", (req, res) => {
+  res.json(specs);
+});
+// human-readable API docs
 app.use(
   "/api-docs",
   swaggerUi.serve,

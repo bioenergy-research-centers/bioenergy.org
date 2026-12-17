@@ -236,6 +236,9 @@ docker compose -f docker-compose.dev.yml build --no-cache client
 - GLBRC: <https://fair-data.glbrc.org/glbrc.json>
 - JBEI: <https://bioenergy.org/JBEI/jbei.json>
 
+## Additional Data End Points
+- Project PISCES: <https://projectpisces.org/api/public/bioenergy-feed>
+
 ## Using Claude Code with the bioenergy.org MCP server.
 
 This project repo automatically registers the MCP server in Claude Code via the `.mcp.json` file at the root of this repo.

@@ -15,6 +15,10 @@
         {
             "name": "GLBRC",
             "url": "https://fair-data.glbrc.org/glbrc.json"
+        },
+        {
+            "name": "PISCES",
+            "url": "https://projectpisces.org/api/public/bioenergy-feed"
         }
     ]
 }

@@ -1,0 +1,117 @@
+# Bioenergy.org
+
+> Bioenergy.org is the InterBRC Data Products Portal, a collaborative catalog from four U.S. Department of Energy-funded Bioenergy Research Centers. It makes BRC-generated datasets more findable and accessible, including for artificial intelligence and computational analysis.
+
+Base URL: https://bioenergy.org/
+
+This file is a concise, agent-oriented guide to the public portal, its API, its MCP server, and the datasets that it indexes.
+
+Documentation was last reviewed in December 2026.
+
+`llms.txt` is a community proposal, not a W3C Recommendation. The format and purpose are described by the [llms.txt proposal](https://llmstxt.org/). For related accepted web guidance, see the W3C [Data on the Web Best Practices](https://www.w3.org/TR/dwbp/) and [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/).
+
+## About Bioenergy.org
+
+The portal is brought to you through joint effort from U.S. Department of Energy-funded Bioenergy Research Centers: CABBI, CBI, GLBRC, and JBEI.
+
+These centers drive major advancements in biotechnology underpinning the production of fuels and chemicals from dedicated bioenergy crops such as switchgrass, poplar, and energy sorghum. This research can enhance energy security; create domestic supply chains for a range of fuels, chemicals, and materials; generate jobs in rural areas, and ensure U.S. leadership in a globally competitive bioeconomy.
+
+The Bioenergy Research Centers are supported by the Office of Science of the U.S. Department of Energy. The Office of Science is the single largest supporter of basic research in the physical sciences in the United States, and is working to address some of the most pressing challenges of our time. For more information, please visit science.energy.gov.
+
+## What is available
+
+- A searchable, aggregated index of dataset records and metadata from the four BRCs.
+- Dataset titles, descriptions, creators, dates, identifiers, repositories, links, analysis types, species, topics, themes, and related identifiers when supplied by source feeds.
+- Faceted search over year, BRC, repository, species, analysis type, person name, topic, and theme.
+- Full record details, schema information, related-dataset lookup, and dataset-count metrics.
+- A REST API and an MCP server for agent and programmatic access.
+
+The portal is a view into data that exists elsewhere. Records contain metadata, descriptions, links, and identifiers; they do not contain raw data, experimental results, full text, full images, or other underlying content.
+Follow a record's `bibliographicCitation` or `dataset_url` links to access the source content.
+
+## How to use the API
+
+The API base URL is `https://api.bioenergy.org/`. Use the [OpenAPI JSON document](https://api.bioenergy.org/openapi.json) for endpoint definitions and parameters, or open the [interactive Swagger documentation](https://api.bioenergy.org/api-docs/) in a browser.
+
+Important API operations:
+
+- [`GET /api/datasets`](https://api.bioenergy.org/api-docs/#/Datasets/get_api_datasets_): paginated dataset search and filtering.
+- [`GET /api/datasets/{id}`](https://api.bioenergy.org/api-docs/#/Datasets/get_api_datasets__id_): retrieve one dataset record.
+- [`GET /api/datasets/facets`](https://api.bioenergy.org/api-docs/#/Datasets/get_api_datasets_facets): return facet counts for the current filtered set.
+- [`GET /api/datasets/lookup/{uid}`](https://api.bioenergy.org/api-docs/#/Datasets/get_api_datasets_lookup__uid_): find related records by identifiers and/or dataset URL.
+- [`GET /api/datasets/metrics`](https://api.bioenergy.org/api-docs/#/default/get_api_datasets_metrics): return aggregate catalog metrics.
+- [`GET /api/schema`](https://api.bioenergy.org/api-docs/#/Schema/get_api_schema): list supported schema versions.
+- [`GET /api/schema/{version}`](https://api.bioenergy.org/api-docs/#/Schema/get_api_schema__version_): retrieve a specific JSON schema document.
+
+For dataset responses, `shape` is required and must be either `list-item` or `detail`:
+
+- `shape=list-item` returns a compact, stable summary suitable for search results: `uid`, `brc`, `title`, `creator`, `description`, `analysisType`, `repository`, `date`, `identifier`, and `dataset_url`.
+- `shape=detail` returns the full record, including the versioned source record and portal metadata.
+
+Take the `uid` from a search result and URL-encode it as a single path segment for both detail and related-record lookup requests. For example, `GLBRC_doi.org/10.6084/m9.figshare.24596394.v1` becomes `GLBRC_doi.org%2F10.6084%2Fm9.figshare.24596394.v1`.
+
+Typical examples:
+
+```text
+GET https://api.bioenergy.org/api/datasets?page=1&rows=20&q=lignin&shape=list-item
+GET https://api.bioenergy.org/api/datasets/GLBRC_doi.org%2F10.6084%2Fm9.figshare.24596394.v1?shape=detail
+GET https://api.bioenergy.org/api/datasets/facets?q=lignin
+```
+
+The API also supports filters such as BRC, title, topic, year, creator or contributor, repository, species, analysis type, theme, and publication date range. See the API documentation for exact parameter names and encoding.
+
+Facets can be very large, especially `personName` and `species`. Filter the search before requesting facet counts when possible, and avoid loading every facet into a limited context window unnecessarily.
+
+## How to use MCP
+
+Connect an MCP client to `https://mcp.bioenergy.org/mcp` using Streamable HTTP. Use `search_datasets` for keyword search or `list_datasets` to browse without a search term. Pass the exact `uid` from a result to `get_dataset`. The MCP client sends the UID as a tool argument, so pass the raw UID. Use `next_dataset_page`, `previous_dataset_page`, or `current_dataset_page` to navigate results within the same session.
+
+The MCP tools return the same catalog metadata as the REST API. See the [MCP documentation](https://bioenergy.org/mcp-docs) for client setup and tool details.
+
+## Data model, schemas, and freshness
+
+Dataset records are validated against the [BRC-Schema](https://github.com/bioenergy-research-centers/brc-schema), defined in LinkML. The [browsable schema site](https://bioenergy-research-centers.github.io/brc-schema/) provides additional schema documentation.
+
+The API backend caches the schemas currently used by the portal in [`api/app/schemas`](https://github.com/bioenergy-research-centers/bioenergy.org/tree/main/api/app/schemas). Each record reports its schema version. Mixed schema versions are allowed, and a record may change schema versions when its source feed is updated.
+
+The system automatically refreshes records from data feeds multiple times each day. Search results, metadata, and identifiers can change over time as feeds and curation improve.
+
+Related identifiers may be supplied in `has_related_ids`. These may use [Bioregistry](https://bioregistry.io/) CURIE prefixes. When supported, the API resolves a CURIE such as `pubmed:16333295` to a resource-specific link such as [PubMed](https://pubmed.ncbi.nlm.nih.gov/16333295/).
+
+## Do not
+
+- Do not treat an indexed record as the raw dataset or as a substitute for the source repository.
+- Do not assume a portal identifier is newly minted, globally permanent, or immutable. The portal aggregates existing identifiers; it does not mint new ones.
+- Do not assume all records use the same schema version or that a schema version will never change.
+- Do not infer that a missing field means the source data does not exist; follow the record's source links and consult the schema.
+- Do not request unfiltered, massive facet responses when a narrower search will answer the question.
+- Do not use metadata alone to make claims that require the underlying data, full text, images, or experimental results.
+- Do not send comments through the contact form. It uses Cloudflare Turnstile to prevent automated comments.
+
+## Portal sitemap and resources
+
+These are the principal public portal routes:
+
+- [Home](https://bioenergy.org/): portal entry point.
+- [Search datasets](https://bioenergy.org/search): human-facing dataset search.
+- Dataset details route template is `/datasets/{uid}`.
+- [Schemas](https://bioenergy.org/schema): available portal schema versions.
+- [About](https://bioenergy.org/about): mission and BRC context.
+- [Contact](https://bioenergy.org/contact): individual user-authorized messages; Turnstile verification applies.
+- [MCP docs](https://bioenergy.org/mcp-docs): MCP connection and tool guidance.
+
+## Research centers
+
+- [CABBI — Center for Advanced Bioenergy and Bioproducts Innovation](https://cabbi.bio/)
+- [CBI — The Center for Bioenergy Innovation](https://cbi.ornl.gov/)
+- [GLBRC — Great Lakes Bioenergy Research Center](https://www.glbrc.org/)
+- [JBEI — Joint BioEnergy Institute](https://www.jbei.org/)
+
+## Additional resources
+- [Bioenergy Research Centers GitHub organization](https://github.com/bioenergy-research-centers/)
+- [BRC-Schema source repository](https://github.com/bioenergy-research-centers/brc-schema)
+- [BRC-Schema documentation site](https://bioenergy-research-centers.github.io/brc-schema/)
+- [Bioregistry](https://bioregistry.io/)
+- [DOE Office of Science](https://science.energy.gov)
+- [LinkML schema modeling language](https://linkml.io/)
+- [llms.txt proposal](https://llmstxt.org/)
