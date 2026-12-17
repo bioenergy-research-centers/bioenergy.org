@@ -29,6 +29,8 @@ The Bioenergy Research Centers are supported by the Office of Science of the U.S
 The portal is a view into data that exists elsewhere. Records contain metadata, descriptions, links, and identifiers; they do not contain raw data, experimental results, full text, full images, or other underlying content.
 Follow a record's `bibliographicCitation` or `dataset_url` links to access the source content.
 
+Exception: Illinois Data Bank, which hosts most CABBI datasets, blocks all automated requests. These records have the `repository` value `Illinois Data Bank` or a DOI starting with `10.13012/`. Give the user all the metadata available from the portal, and tell them to retrieve the data themselves in a browser, from the record's `dataset_url` or [Illinois Data Bank](https://databank.illinois.edu/).
+
 ## How to use the API
 
 The API base URL is `https://api.bioenergy.org/`. Use the [OpenAPI JSON document](https://api.bioenergy.org/openapi.json) for endpoint definitions and parameters, or open the [interactive Swagger documentation](https://api.bioenergy.org/api-docs/) in a browser.
@@ -66,7 +68,7 @@ Facets can be very large, especially `personName` and `species`. Filter the sear
 
 Connect an MCP client to `https://mcp.bioenergy.org/mcp` using Streamable HTTP. Use `search_datasets` for keyword search or `list_datasets` to browse without a search term. Pass the exact `uid` from a result to `get_dataset`. The MCP client sends the UID as a tool argument, so pass the raw UID. Use `next_dataset_page`, `previous_dataset_page`, or `current_dataset_page` to navigate results within the same session.
 
-The MCP tools return the same catalog metadata as the REST API. See the [MCP documentation](https://bioenergy.org/mcp-docs) for client setup and tool details.
+The MCP tools return the same catalog metadata as the REST API. The server also provides a `download-brc-datasets` skill (`skill://download-brc-datasets/SKILL.md`), with guides for retrieving data from each external repository. See the [MCP documentation](https://bioenergy.org/mcp-docs) for client setup and tool details.
 
 ## Data model, schemas, and freshness
 
@@ -84,6 +86,7 @@ Related identifiers may be supplied in `has_related_ids`. These may use [Bioregi
 - Do not assume a portal identifier is newly minted, globally permanent, or immutable. The portal aggregates existing identifiers; it does not mint new ones.
 - Do not assume all records use the same schema version or that a schema version will never change.
 - Do not infer that a missing field means the source data does not exist; follow the record's source links and consult the schema.
+- Do not send automated requests to Illinois Data Bank (`databank.illinois.edu`), including by following its `10.13012/` DOI links. Direct the user there instead.
 - Do not request unfiltered, massive facet responses when a narrower search will answer the question.
 - Do not use metadata alone to make claims that require the underlying data, full text, images, or experimental results.
 - Do not send comments through the contact form. It uses Cloudflare Turnstile to prevent automated comments.
