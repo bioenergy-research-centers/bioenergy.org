@@ -2,8 +2,8 @@
 """List (and optionally download) the files behind a dataset DOI or URL.
 
 Supported: Zenodo, Figshare (figshare.com and institutional/publisher portals
-such as iastate.figshare.com, acs.figshare.com, Ag Data Commons), Dryad, and
-Illinois Data Bank. Standard library only.
+such as iastate.figshare.com, acs.figshare.com, Ag Data Commons), and Dryad.
+Standard library only.
 
 Usage:
     python3 list_files.py <doi-or-url> [--download DIR] [--max-bytes N]
@@ -17,10 +17,8 @@ exits non-zero.
 Known limits (checked 2026-12-04):
 - Dryad lists files openly, but its file downloads return 401 without an API
   bearer token, so --download stops with an error for Dryad.
-- Illinois Data Bank returned 403 to every automated request from our test
-  host. The endpoints used here (/datasets/<key>.json, /datafiles/<web_id>/
-  download) come from its source code (github.com/medusa-project/databank)
-  and were not confirmed live.
+- Illinois Data Bank blocks all automated requests. Its datasets are recognized
+  but never requested: the error gives the landing page to open in a browser.
 - Figshare private links (figshare.com/s/<hash>) have no public API.
 """
 import argparse, json, os, re, sys, urllib.error, urllib.parse, urllib.request
@@ -151,16 +149,10 @@ def dryad(doi):
 
 # ---------------------------------------------------------------- Illinois Data Bank
 def illinois(key):
-    base = "https://databank.illinois.edu"
-    landing = f"{base}/datasets/{key}"
-    try:
-        d = get_json(landing + ".json")
-    except Fail as e:
-        raise Fail(f"Illinois Data Bank: {e}; open {landing} in a browser")
-    files = [{"name": f["binary_name"], "size": f.get("binary_size"),
-              "url": f"{base}/datafiles/{f['web_id']}/download", "checksum": None}
-             for f in d.get("datafiles", [])]
-    return "Illinois Data Bank", key, landing, files
+    """Always fails, without a request: the site blocks automated clients."""
+    landing = f"https://databank.illinois.edu/datasets/{key}"
+    raise Fail("Illinois Data Bank blocks all automated requests, so its files cannot be "
+               f"listed or downloaded here; the user can get them in a browser at {landing}")
 
 
 # ---------------------------------------------------------------- dispatch

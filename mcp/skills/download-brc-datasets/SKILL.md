@@ -20,7 +20,8 @@ bioenergy.org holds **metadata only**. Each record's `repository` field names th
    - No URL and an opaque identifier (`text:…`, `jbei:folder:…`, a bare number): the guide for the labelled repository says what to try. Otherwise report the dataset as unresolvable.
    - Once you reach the repository's own record, compare its title with the bioenergy.org title. If they disagree (for example a fungal BioProject on a "bacterial communities" record), tell the user and offer the alternatives rather than fetching silently.
 3. **Read only the guides you need.** Look up each repository in the table below and read just those `references/*.md` files.
-4. **Show a plan before downloading.** Give one line per dataset: repository, method, whether a login is needed, and size if known. Ask the user before you:
+   - **Illinois Data Bank** (`repository` is "Illinois Data Bank", or the DOI starts with `10.13012/`) blocks all automated requests. Don't try to list or download its files. Give the user the metadata we have and tell them to get the data themselves at https://databank.illinois.edu/. See `references/illinois-databank.md`.
+4. **Show a plan before downloading.** Give one line per dataset: repository, method, whether a login is needed, and size if known. Mark datasets that the user must retrieve in a browser. Ask the user before you:
    - download more than about 1 GB in total, or any single file over 500 MB;
    - install any tool or package. Prefer the `curl` and Python-standard-library routes in the guides. Heavy tools (`sra-tools`, Aspera, Globus) are optional; offer them only when the plain route can't do the job;
    - use credentials. Never ask for passwords in chat; point the user to the repository's own login or token setup.
@@ -28,7 +29,7 @@ bioenergy.org holds **metadata only**. Each record's `repository` field names th
 
 ## Helper script
 
-`scripts/list_files.py` uses only the Python standard library. It lists the files for a Zenodo, Figshare (including institutional portals), Dryad or Illinois Data Bank DOI or URL, and can optionally download them. If the script is not already on disk, read the resource `skill://download-brc-datasets/scripts/list_files.py` and save it locally first.
+`scripts/list_files.py` uses only the Python standard library. It lists the files for a Zenodo, Figshare (including institutional portals) or Dryad DOI or URL, and can optionally download them. For an Illinois Data Bank dataset it makes no request and returns an error with the landing page for the user to open. If the script is not already on disk, read the resource `skill://download-brc-datasets/scripts/list_files.py` and save it locally first.
 
 ```bash
 python3 scripts/list_files.py 10.5281/zenodo.7757660
@@ -78,7 +79,7 @@ Names match the schema's `RepositoryEnum`, the values of the dataset `repository
 | GLBRC Land Atlas | `references/glbrc.md` | Public layers; some files need GLBRC login |
 | GLBRC Sustainability | `references/glbrc.md` | Metadata public; login to download |
 | ICE | `references/ice.md` | Public registry readable; ice.jbei.org needs login |
-| Illinois Data Bank | `references/illinois-databank.md` | Public, but blocks some automated clients |
+| Illinois Data Bank | `references/illinois-databank.md` | Public, but blocks all automated requests; give metadata and send the user to the site |
 | Interactive Tree of Life | `references/itol.md` | Public shared projects |
 | Iowa State University FigShare | `references/figshare.md` | Public |
 | iProX | `references/proteomics.md` | Public files downloaded over HTTP without login (schema says login + Aspera) |

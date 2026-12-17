@@ -70,7 +70,7 @@ What is served:
 
 - `skills/download-brc-datasets/SKILL.md`: the workflow, plus a table mapping every `RepositoryEnum` value to its guide and its observed login rules.
 - `skills/download-brc-datasets/references/<slug>.md`: short access guides, one per repository or family (NCBI, JGI, proteomics, and so on). Each command in a guide was run against a real identifier from the BRC feeds on the date in its `Checked:` line. Anything not run is marked `(unverified)` or `(not run here)`.
-- `skills/download-brc-datasets/scripts/list_files.py`: a standard-library Python helper that lists and downloads files for Zenodo, Figshare, Dryad and Illinois Data Bank records.
+- `skills/download-brc-datasets/scripts/list_files.py`: a standard-library Python helper that lists and downloads files for Zenodo, Figshare and Dryad records.
 
 How it is served (`src/skills.js`, `registerSkills` in `src/server.js`):
 
@@ -80,6 +80,8 @@ How it is served (`src/skills.js`, `registerSkills` in `src/server.js`):
 - Clients that do not support the extension still see the files as ordinary resources, and the server instructions name the `SKILL.md` URI.
 
 Clients load only a skill's name and description up front, so an agent that is just browsing metadata pays for one line. An agent that needs data reads `SKILL.md`, then only the guides for its repositories.
+
+Illinois Data Bank, which hosts most CABBI datasets, blocks all automated requests. The server instructions and the skill tell agents to give the user the available metadata and send them to <https://databank.illinois.edu/> for the data.
 
 When the schema adds, renames, or removes a repository, update the table in `SKILL.md` and the guides. `npm test` checks that the table matches the `RepositoryEnum` of the newest supported schema in `api/app/schemas/`.
 

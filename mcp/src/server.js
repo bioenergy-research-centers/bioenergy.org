@@ -195,7 +195,10 @@ function createServer(getActiveSessionId = () => null) {
         "Page numbers are 1-based. Rows controls page size. " +
         "bioenergy.org holds metadata only; the data lives in the repository named by each dataset's repository field. " +
         "To retrieve data, use the download-brc-datasets skill (resource skill://download-brc-datasets/SKILL.md), " +
-        "which links a short access guide for each repository."
+        "which links a short access guide for each repository. " +
+        "Illinois Data Bank (repository \"Illinois Data Bank\", or a DOI starting with 10.13012/) blocks all automated requests, including yours. " +
+        "For its datasets, do not try to fetch files or pages: give the user all the metadata available from get_dataset, " +
+        "and tell them to retrieve the data themselves in a browser, from the dataset's dataset_url or https://databank.illinois.edu/."
     }
   );
 
