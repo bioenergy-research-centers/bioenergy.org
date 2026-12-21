@@ -1,21 +1,41 @@
-// Chooses which creators a trimmed author list shows: the first `maxVisible`, plus any
-// whose name matched the search wherever they are in the list, so a result never hides the
-// author it was found by. Each entry records whether it was matched and whether creators
-// were skipped just before it, so the list can show "…" there.
-// An invalid `maxVisible` (not a non-negative integer) shows every creator.
-export function selectVisibleCreators(creators, maxVisible, highlightedNames = []) {
+export function isContact(creator) {
+  return creator.primaryContact === true || creator.individual_roles?.includes('CorrespondingAuthor');
+}
+
+// Explicit first authors lead in source order. Search matches can extend the preview.
+export function selectVisibleCreators(creators, maxVisible, highlightedNames = [], prioritizeFirstAuthors = true) {
   if (!Array.isArray(creators)) return [];
 
   const highlighted = new Set(highlightedNames ?? []);
   const limit = Number.isInteger(maxVisible) && maxVisible >= 0 ? maxVisible : creators.length;
+  const firstAuthors = [];
+  const others = [];
+  creators.forEach((creator, index) => {
+    if (prioritizeFirstAuthors && creator.individual_roles?.includes('FirstAuthor')) firstAuthors.push(index);
+    else others.push(index);
+  });
+
+  const order = [...firstAuthors, ...others];
+  const selected = new Set(firstAuthors.slice(0, limit));
+  if (selected.size < limit && creators.length) selected.add(0);
+  if (selected.size < limit && creators.length) selected.add(creators.length - 1);
+  for (const index of others) {
+    if (selected.size >= limit) break;
+    if (isContact(creators[index])) selected.add(index);
+  }
+  for (const index of others) {
+    if (selected.size >= limit) break;
+    selected.add(index);
+  }
 
   const visible = [];
-  creators.forEach((creator, index) => {
-    const isHighlighted = highlighted.has(creator?.name);
-    if (index >= limit && !isHighlighted) return;
-
-    const previousIndex = visible.length > 0 ? visible[visible.length - 1].index : -1;
-    visible.push({ creator, index, highlighted: isHighlighted, afterGap: index > previousIndex + 1 });
+  let previousPosition = -1;
+  order.forEach((index, position) => {
+    const creator = creators[index];
+    const isHighlighted = highlighted.has(creator.name);
+    if (!selected.has(index) && !isHighlighted) return;
+    visible.push({ creator, index, highlighted: isHighlighted, afterGap: position > previousPosition + 1 });
+    previousPosition = position;
   });
   return visible;
 }

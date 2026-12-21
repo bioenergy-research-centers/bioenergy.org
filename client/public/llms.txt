@@ -47,7 +47,7 @@ Important API operations:
 
 For dataset responses, `shape` is required and must be either `list-item` or `detail`:
 
-- `shape=list-item` returns a compact, stable summary suitable for search results: `uid`, `brc`, `title`, `creator`, `description`, `analysisType`, `repository`, `date`, `identifier`, and `dataset_url`.
+- `shape=list-item` returns a compact, stable summary suitable for search results: `uid`, `brc`, `title`, `creator`, `organizational_creators`, `description`, `analysisType`, `repository`, `date`, `identifier`, and `dataset_url`.
 - `shape=detail` returns the full record, including the versioned source record and portal metadata.
 
 Take the `uid` from a search result and URL-encode it as a single path segment for both detail and related-record lookup requests. For example, `GLBRC_doi.org/10.6084/m9.figshare.24596394.v1` becomes `GLBRC_doi.org%2F10.6084%2Fm9.figshare.24596394.v1`.

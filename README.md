@@ -97,6 +97,8 @@ Supported query syntax:
 
 Results are ordered by relevance (`ts_rank_cd`) when a search term is present, and by date when browsing without one. Matches in a dataset title rank above matches in its description or abstract.
 
+Explicit first authors lead the creator list in their supplied order. Previews select them first, then the first and last source entries, then contacts and other creators as space permits. Organizational creators follow people when space permits. The detail page shows the full creator list and groups contributors by role.
+
 Two behaviors changed with the move to PostgreSQL's `websearch_to_tsquery`:
 
 - Parentheses no longer group sub-expressions. `(a OR b) c` is read as `a OR (b AND c)`.
