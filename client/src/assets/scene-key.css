@@ -1,0 +1,16 @@
+/* The heading and key around a use-case 3D view. Import it in a scoped style block. */
+.detail {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.key {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.key dd {
+  margin: 0;
+}

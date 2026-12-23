@@ -344,14 +344,6 @@ const prices = both.map((plant) => ({
 
 <style scoped src="@/assets/use-case.css"></style>
 <style scoped>
-.source {
-  font-size: 0.8125rem;
-}
-.results caption {
-  caption-side: top;
-  color: #212529;
-  font-weight: bold;
-}
 .hardy th span {
   display: block;
   font-size: 0.875rem;

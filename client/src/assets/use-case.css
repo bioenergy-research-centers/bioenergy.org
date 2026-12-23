@@ -55,6 +55,14 @@ section h3 {
   font-size: 0.875rem;
   line-height: 1.6;
 }
+.source {
+  font-size: 0.8125rem;
+}
+.results caption {
+  caption-side: top;
+  color: #212529;
+  font-weight: bold;
+}
 .results td,
 .results thead th:not(:first-child) {
   text-align: right;

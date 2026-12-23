@@ -1,6 +1,6 @@
 // Builds the 3D map for the switchgrass use case: one column per plant, standing where the
 // plant came from. One scene unit is 50 km.
-import { createStage } from '@/utils/sceneStage';
+import { createRuler, createStage } from '@/utils/sceneStage';
 import { GARDENS, GROUP_COLORS, placePlants, project } from '@/utils/switchgrass';
 
 const KM = 1 / 50;
@@ -10,12 +10,12 @@ const WINTER_PINS = { Dakota: 19, Nebraska: 15, Missouri: 11 };   // stepped, so
 const PALE = 0.5;            // plants that lost copies fade this far toward white
 const THIN = 0.55;           // and are drawn this wide
 
-const CAMERAS = {
-  yield: { position: [-8, 89, 91], target: [-1, 2, 2] },
-  survival: { position: [-8, 91, 89], target: [-1, 4, 0] },   // room for the garden names on top
-  both: { position: [-8, 87, 94], target: [-1, 0, 5] },       // and for a plant's label below
-};
 const FRAME = { width: 82, height: 54 };
+const CAMERAS = {
+  yield: { position: [-8, 89, 91], target: [-1, 2, 2], ...FRAME },
+  survival: { position: [-8, 91, 89], target: [-1, 4, 0], ...FRAME },   // room for the garden names on top
+  both: { position: [-8, 87, 94], target: [-1, 0, 5], ...FRAME },       // and for a plant's label below
+};
 
 // The height scale for each view, drawn in the Atlantic. `top` is how tall its last tick stands.
 const SCALE_AT = [29, 17];
@@ -33,7 +33,7 @@ export function createSwitchgrassScene({
 }) {
   const state = { view: 'yield', garden: 'Texas' };
   const stage = createStage({
-    THREE, OrbitControls, canvas, cameras: CAMERAS, flat: FRAME, reach: 60, labels, reducedMotion,
+    THREE, OrbitControls, canvas, cameras: CAMERAS, reach: 60, labels, reducedMotion,
   });
   const at = (lat, lon) => project(lat, lon).map((km) => km * KM);
 
@@ -75,18 +75,12 @@ export function createSwitchgrassScene({
     return [name, pin];
   }));
 
-  const [scaleX, scaleZ] = SCALE_AT;
-  const rulers = Object.fromEntries(Object.entries(SCALES).map(([view, { ticks, top }]) => {
-    const ruler = new THREE.Group();
-    const ink = new THREE.MeshBasicMaterial({ color: '#212529' });
-    const bar = (width, height, x, y) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.2), ink);
-      mesh.position.set(scaleX + x, y, scaleZ);
-      ruler.add(mesh);
-    };
-    bar(0.2, top, 0, top / 2);
-    ticks.forEach((tick) => bar(1.1, 0.2, 0.55, heightFor(view, tick)));
-    stage.scene.add(ruler);
+  const rulers = Object.fromEntries(Object.entries(SCALES).map(([view, scale]) => {
+    const [x, z] = SCALE_AT;
+    const ruler = createRuler({
+      THREE, stage, x, z, ...scale, line: 0.2, heightOf: (tick) => heightFor(view, tick),
+    });
+    stage.scene.add(ruler.group);
     return [view, ruler];
   }));
 
@@ -118,7 +112,7 @@ export function createSwitchgrassScene({
       pin.visible = name in shown;
       pin.scale.y = shown[name] ?? 1;
     });
-    Object.entries(rulers).forEach(([name, ruler]) => { ruler.visible = name === view; });
+    Object.entries(rulers).forEach(([name, { group }]) => { group.visible = name === view; });
     placed.forEach((plant, i) => {
       const color = new THREE.Color(GROUP_COLORS[plant.group]);
       if (lostCopies(plant)) color.lerp(white, PALE);
@@ -135,15 +129,7 @@ export function createSwitchgrassScene({
   }
 
   function labels() {
-    const { ticks, title, unit } = SCALES[state.view];
-    return [
-      ...ticks.map((tick) => ({
-        ...stage.project(`tick-${tick}`, scaleX + 1.3, heightFor(state.view, tick), scaleZ),
-        tick: `${tick}${unit}`,
-      })),
-      { ...stage.project('scale', scaleX, 0, scaleZ), scale: title },
-      ...callouts(),
-    ];
+    return [...rulers[state.view].marks(), ...callouts()];
   }
 
   function callouts() {

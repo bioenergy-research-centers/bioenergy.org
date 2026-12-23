@@ -32,6 +32,13 @@ describe('MiscanthusCuttingHeightView', () => {
     expect(wrapper.get('.credit').text()).toContain('MIT, Copyright (c) 2023 Bryan Petersen');
   });
 
+  it('names the source under the chart and the results table', () => {
+    const sources = mountPage().findAll('.source').map((source) => source.text());
+    expect(sources).toHaveLength(2);
+    sources.forEach((source) => expect(source).toContain('Petersen et al. (2025)'));
+    expect(sources[1]).toContain('The new field is made up');
+  });
+
   it('offers the notebook to download, in Colab and on GitHub', () => {
     const links = mountPage().findAll('.actions a');
     expect(links[0].attributes('download')).toBe('miscanthus_cutting_height.ipynb');

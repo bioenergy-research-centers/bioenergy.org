@@ -1,21 +1,18 @@
 // The parts every use-case 3D view shares: renderer, lights, camera moves and labels.
 // three.js is passed in, so a page can load it only when the view is needed.
 //
-// `cameras` maps each view to { position, target, width }, where `width` is how much of the
-// scene has to stay in sight. `labels` returns the marks to place in HTML after each render.
-//
-// Give `flat` as { width, height } to draw without perspective, keeping that much in sight.
-// Equal heights then look equal wherever they stand, so they can be read against a scale.
+// `cameras` maps each view to { position, target, width, height }, where the last two are how
+// much of the scene has to stay in sight. `labels` returns the marks to place in HTML after
+// each render. There is no perspective, so equal heights look equal wherever they stand and
+// can be read against a ruler.
 export function createStage({
-  THREE, OrbitControls, canvas, cameras, reach, labels, flat = null, reducedMotion = false,
+  THREE, OrbitControls, canvas, cameras, reach, labels, reducedMotion = false,
 }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
 
   const scene = new THREE.Scene();
-  const camera = flat
-    ? new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000)
-    : new THREE.PerspectiveCamera(30, 1, 1, 2000);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
   scene.add(new THREE.HemisphereLight('#ffffff', '#d9cfba', 2.1));
   const sun = new THREE.DirectionalLight('#fff4dd', 2.2);
   sun.position.set(-0.6 * reach, 1.27 * reach, 0.8 * reach);
@@ -39,14 +36,14 @@ export function createStage({
   let tween = 0;
   let onRender = () => {};
 
-  // Backs the camera off on narrow screens so the whole subject stays in view.
-  function cameraFor(view) {
-    const { position, target, width } = cameras[view];
-    const at = new THREE.Vector3(...target);
-    const offset = new THREE.Vector3(...position).sub(at);
-    if (flat) return { at, position: at.clone().add(offset) };
-    const halfWidth = Math.tan((camera.fov * Math.PI) / 360) * offset.length() * camera.aspect;
-    return { at, position: at.clone().add(offset.multiplyScalar(Math.max(1, width / 2 / halfWidth))) };
+  // Fits a part of the scene, at least this wide and this high, to the canvas.
+  const shown = { width: 1, height: 1 };
+  function frameScene({ width, height }) {
+    Object.assign(shown, { width, height });
+    const right = Math.max(width, (height * size.width) / size.height) / 2;
+    const top = (right * size.height) / size.width;
+    Object.assign(camera, { left: -right, right, top, bottom: -top });
+    camera.updateProjectionMatrix();
   }
 
   function render() {
@@ -69,14 +66,20 @@ export function createStage({
     moveTo(view, onStep) {
       current = view;
       cancelAnimationFrame(tween);
-      const goal = cameraFor(view);
-      const from = { position: camera.position.clone(), at: controls.target.clone() };
+      const goal = cameras[view];
+      const position = new THREE.Vector3(...goal.position);
+      const target = new THREE.Vector3(...goal.target);
+      const from = { position: camera.position.clone(), target: controls.target.clone(), ...shown };
       const start = performance.now();
       const step = (now) => {
         const t = reducedMotion ? 1 : Math.min(Math.max(now - start, 0) / 700, 1);
         const eased = 1 - (1 - t) ** 3;
-        camera.position.lerpVectors(from.position, goal.position, eased);
-        controls.target.lerpVectors(from.at, goal.at, eased);
+        camera.position.lerpVectors(from.position, position, eased);
+        controls.target.lerpVectors(from.target, target, eased);
+        frameScene({
+          width: from.width + (goal.width - from.width) * eased,
+          height: from.height + (goal.height - from.height) * eased,
+        });
         onStep(eased);
         requestRender();
         if (t < 1) tween = requestAnimationFrame(step);
@@ -92,17 +95,9 @@ export function createStage({
       Object.assign(size, { width, height });
       renderer.setPixelRatio(Math.min(pixelRatio, 2));
       renderer.setSize(width, height, false);
-      if (flat) {
-        const right = Math.max(flat.width, (flat.height * width) / height) / 2;
-        const top = (right * height) / width;
-        Object.assign(camera, { left: -right, right, top, bottom: -top });
-      } else {
-        camera.aspect = width / height;
-      }
-      camera.updateProjectionMatrix();
-      const { at, position } = cameraFor(current);
-      camera.position.copy(position);
-      controls.target.copy(at);
+      frameScene(cameras[current]);
+      camera.position.set(...cameras[current].position);
+      controls.target.set(...cameras[current].target);
       requestRender();
     },
     onRender(callback) {
@@ -118,5 +113,33 @@ export function createStage({
       });
       renderer.dispose();
     },
+  };
+}
+
+// A height scale to stand beside the subject: a post with a bar at every tick. `heightOf` turns
+// a tick into scene units, and `line` is how thick to draw. `marks` gives the labels for it.
+export function createRuler({
+  THREE, stage, x, z, ticks, unit, title, line, heightOf = (tick) => tick,
+}) {
+  const group = new THREE.Group();
+  const ink = new THREE.MeshBasicMaterial({ color: '#212529' });
+  const bar = (width, height, right, up) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, line), ink);
+    mesh.position.set(x + right, up, z);
+    group.add(mesh);
+  };
+  const top = heightOf(ticks.at(-1));
+  bar(line, top, 0, top / 2);
+  ticks.forEach((tick) => bar(line * 5.5, line, line * 2.75, heightOf(tick)));
+
+  return {
+    group,
+    marks: () => [
+      ...ticks.map((tick) => ({
+        ...stage.project(`tick-${tick}`, x + line * 6.5, heightOf(tick), z),
+        tick: `${tick}${unit}`,
+      })),
+      { ...stage.project('scale', x, 0, z), scale: title },
+    ],
   };
 }

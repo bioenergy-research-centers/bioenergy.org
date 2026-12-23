@@ -16,15 +16,6 @@ export const integrations = [
     illustration: PoplarIllustration,
   },
   {
-    id: 'miscanthus-cutting-height',
-    title: 'From a question to a chart with the MCP server',
-    byline: 'How-to by Bioenergy.org',
-    blurb: 'How much miscanthus is left in the field at harvest? Ask an AI assistant to find the data, save it to folders, and compare it with your own field in a notebook.',
-    action: 'Follow the steps',
-    to: { name: 'miscanthusCuttingHeight' },
-    illustration: StubbleIllustration,
-  },
-  {
     id: 'switchgrass-fuel-and-winter',
     title: 'Joining data from two research centers',
     byline: 'How-to by Bioenergy.org',
@@ -32,5 +23,14 @@ export const integrations = [
     action: 'Follow the steps',
     to: { name: 'switchgrassFuelAndWinter' },
     illustration: SwitchgrassIllustration,
+  },
+  {
+    id: 'miscanthus-cutting-height',
+    title: 'From a question to a chart with the MCP server',
+    byline: 'How-to by Bioenergy.org',
+    blurb: 'How much miscanthus is left in the field at harvest? Ask an AI assistant to find the data, save it to folders, and compare it with your own field in a notebook.',
+    action: 'Follow the steps',
+    to: { name: 'miscanthusCuttingHeight' },
+    illustration: StubbleIllustration,
   },
 ];

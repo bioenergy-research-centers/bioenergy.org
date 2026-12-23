@@ -1,6 +1,6 @@
 <script setup>
 // The frame around a use-case 3D view: buttons to switch views, the canvas with its HTML
-// labels, and a caption. `build` creates the scene once three.js has loaded.
+// labels, and a caption. It labels the scene's ruler itself. `build` creates the scene once three.js has loaded.
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 
 const props = defineProps({
@@ -101,7 +101,9 @@ function point(event) {
           v-for="mark in labels" :key="mark.key" class="anchor"
           :style="{ transform: `translate(${mark.left}px, ${mark.top}px)` }" aria-hidden="true"
         >
-          <slot name="label" :mark="mark"></slot>
+          <span v-if="mark.tick" class="tick">{{ mark.tick }}</span>
+          <span v-else-if="mark.scale" class="scale">{{ mark.scale }}</span>
+          <slot v-else name="label" :mark="mark"></slot>
         </div>
         <div
           v-if="picked" class="anchor tip" :class="{ flip: picked.flip }"
@@ -171,6 +173,32 @@ canvas:active {
   top: 0;
   left: 0;
   pointer-events: none;
+}
+.tick {
+  position: absolute;
+  transform: translate(0.2rem, -50%);
+}
+.scale {
+  position: absolute;
+  top: 0.625rem;
+  width: 5.5rem;
+  transform: translateX(-50%);
+  font-weight: bold;
+  text-align: center;
+}
+.tick,
+.scale {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.scale {
+  white-space: normal;
+}
+@media (max-width: 575.98px) {
+  .scale {
+    width: 4.5rem;
+  }
 }
 .tip > div {
   position: absolute;

@@ -19,6 +19,10 @@ describe('IntegrationsView', () => {
     });
   });
 
+  it('lists the portal first, then the how-tos', () => {
+    expect(integrations.map((item) => item.id)).toEqual(['populus', 'switchgrass-fuel-and-winter', 'miscanthus-cutting-height']);
+  });
+
   it('opens other websites in a new tab', () => {
     const link = entries[0].get('a');
     expect(link.attributes('href')).toBe('https://fair.ornl.gov/poplar/');

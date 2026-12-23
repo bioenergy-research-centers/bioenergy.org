@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
+import StudySource from '@/components/use-cases/StudySource.vue';
 import { leftBehind } from '@/utils/cuttingHeight';
 
 const props = defineProps({
@@ -9,8 +10,8 @@ const props = defineProps({
 const emit = defineEmits(['update:cut']);
 
 const WIDTH = 560;
-const HEIGHT = 270;
-const PLOT = { left: 44, right: 12, top: 12, bottom: 52 };
+const HEIGHT = 282;
+const PLOT = { left: 44, right: 12, top: 26, bottom: 52 };
 const MAX_CM = 50;
 const MAX_PCT = 30;
 const x = (cm) => PLOT.left + (cm / MAX_CM) * (WIDTH - PLOT.left - PLOT.right);
@@ -46,7 +47,7 @@ function heightAt(event) {
 <template>
   <figure class="mb-4">
     <figcaption>
-      <strong>Stem mass left behind at each cutting height</strong>
+      <strong>Share of the stem weight left behind at each cutting height</strong>
       <span class="reading">
         Cut at {{ shown }} cm: {{ reading.average }}% left (plots ranged from {{ reading.low }}%
         to {{ reading.high }}%)
@@ -56,11 +57,12 @@ function heightAt(event) {
       ref="svg"
       :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
       role="img"
-      :aria-label="`Line chart. The share of stem mass left behind rises steadily with cutting height, from 0% at the ground to ${data.left_pct.at(-1).toFixed(0)}% at 44 cm.`"
+      :aria-label="`Line chart. The share of stem weight left behind rises steadily with cutting height, from 0% at the ground to ${data.left_pct.at(-1).toFixed(0)}% at 44 cm.`"
       @pointermove="pointed = heightAt($event)"
       @pointerleave="pointed = null"
       @click="emit('update:cut', heightAt($event))"
     >
+      <text x="0" y="12">Stem dry weight left behind (%)</text>
       <g v-for="pct in [0, 10, 20, 30]" :key="pct">
         <line :x1="PLOT.left" :x2="WIDTH - PLOT.right" :y1="y(pct)" :y2="y(pct)" class="grid" />
         <text :x="PLOT.left - 8" :y="y(pct) + 4" text-anchor="end">{{ pct }}%</text>
@@ -81,6 +83,9 @@ function heightAt(event) {
     <p class="key">
       Green line: average of eight trial plots, with their range shaded. Small green marks: stubble
       heights in the four commercial fields. Orange: your cut.
+    </p>
+    <p class="source">
+      Source: <StudySource :source="data.source" :columns="['4 stem stem dry biomass (g)', 'stem_height']" />
     </p>
   </figure>
 </template>
@@ -112,5 +117,9 @@ text {
   font-size: 0.8125rem;
   color: #5a6268;
   margin: 0;
+}
+.source {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
 }
 </style>

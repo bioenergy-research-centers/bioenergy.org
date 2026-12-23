@@ -5,6 +5,7 @@ import CenterCounts from '@/components/use-cases/CenterCounts.vue';
 import CuttingHeightChart from '@/components/use-cases/CuttingHeightChart.vue';
 import NotebookActions from '@/components/use-cases/NotebookActions.vue';
 import NotebookCell from '@/components/use-cases/NotebookCell.vue';
+import StudySource from '@/components/use-cases/StudySource.vue';
 import StubbleScene from '@/components/use-cases/StubbleScene.vue';
 import { useStepView } from '@/composables/useStepView';
 import { parseNotebook } from '@/utils/notebook';
@@ -120,8 +121,9 @@ const steps = useStepView(view);
   my_field/
     stubble_heights_MADE_UP.csv</pre>
             <p>
-              Researchers cut miscanthus stems from eight trial plots into 4 cm slices and weighed
-              them. They also measured 48 stubble stems in four commercial fields in Iowa.
+              Researchers took stems from eight trial plots in southeast Iowa, cut them into 4 cm
+              slices, and dried and weighed each slice. They also measured 48 stubble stems in four
+              commercial fields in eastern Iowa.
             </p>
             <p>The notebook reads those folders. If you prefer R, a script can read the same files.</p>
           </section>
@@ -164,12 +166,13 @@ const steps = useStepView(view);
             </p>
             <div class="table-responsive">
               <table class="table table-sm results">
+                <caption>Stubble height and estimated loss in each field</caption>
                 <thead>
                   <tr>
                     <th scope="col">Field</th>
-                    <th scope="col">Average cut</th>
-                    <th scope="col">Stem left</th>
-                    <th scope="col">Metric tons per hectare</th>
+                    <th scope="col">Average stubble height</th>
+                    <th scope="col">Stem weight left behind</th>
+                    <th scope="col">Left behind (dry metric tons per hectare)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -184,9 +187,13 @@ const steps = useStepView(view);
                 </tbody>
               </table>
             </div>
+            <p class="source">
+              Losses are estimates. Source: <StudySource :source="data.source" :columns="['stem_height']" />
+              The new field is made up.
+            </p>
             <p>
               The tons assume every field stood at the trial's average of
-              {{ data.standing_t_ha.toFixed(1) }} metric tons per hectare. If you know your own yield,
+              {{ data.standing_t_ha.toFixed(1) }} dry metric tons per hectare. If you know your own yield,
               use that.
             </p>
           </section>

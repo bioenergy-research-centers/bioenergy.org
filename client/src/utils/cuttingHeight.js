@@ -61,23 +61,20 @@ export function squareMeter(plots) {
 }
 
 export const FIELD_WIDTH = 24;
-export const FIELD_DEPTH = 56;
-const FIELD_GAP = 12;
+const FIELD_GAP = 8;
 
-// Every measured stubble stem, in one strip per field, three across and four deep. Rows are
-// staggered so the ones behind show between the ones in front.
+// Every measured stubble stem, in one row per field. All the rows are in line, so every stem
+// can be read against the same ruler.
 export function stubbleFields(fields) {
-  const step = FIELD_WIDTH + FIELD_GAP;
   return fields.map((field, i) => {
-    const x = (i - (fields.length - 1) / 2) * step;
+    const x = (i - (fields.length - 1) / 2) * (FIELD_WIDTH + FIELD_GAP);
+    const count = field.cut_cm.length;
     return {
       ...field,
       x,
-      stems: field.cut_cm.map((height, j) => {
-        const row = Math.floor(j / 3);
-        const stagger = row % 2 ? 1.9 : -1.9;
-        return { x: x + ((j % 3) - 1) * 7.5 + stagger, z: (row - 1.5) * 13, height };
-      }),
+      stems: field.cut_cm.map((height, j) => ({
+        x: x + (j - (count - 1) / 2) * (FIELD_WIDTH / count), z: 0, height,
+      })),
     };
   });
 }

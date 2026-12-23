@@ -2,7 +2,9 @@
  "source": {
   "record": "CABBI_10.11578/dc.20251105.9",
   "data": "https://doi.org/10.11578/dc.20251105.9",
+  "data_name": "10.11578/dc.20251105.9",
   "paper": "https://doi.org/10.1002/agg2.70039",
+  "cite": "Petersen et al. (2025), Agrosystems, Geosciences & Environment 8(1), e70039",
   "license": "MIT, Copyright (c) 2023 Bryan Petersen"
  },
  "heights_cm": [

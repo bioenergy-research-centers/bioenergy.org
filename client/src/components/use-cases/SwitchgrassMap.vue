@@ -82,9 +82,7 @@ watch([scene, garden], () => scene.value?.setGarden(garden.value), { flush: 'syn
       <p class="detail">{{ heading.count }} {{ heading.detail }}</p>
     </template>
     <template #label="{ mark }">
-      <span v-if="mark.tick" class="tick">{{ mark.tick }}</span>
-      <span v-else-if="mark.scale" class="scale">{{ mark.scale }}</span>
-      <span v-else class="scene-label" :class="{ below: mark.key === LABELED.cheapest }">
+      <span class="scene-label" :class="{ below: mark.key === LABELED.cheapest }">
         {{ labelText(mark.key).name }}
         <span v-if="labelText(mark.key).value" class="value">{{ labelText(mark.key).value }}</span>
       </span>
@@ -122,6 +120,7 @@ watch([scene, garden], () => scene.value?.setGarden(garden.value), { flush: 'syn
   </SceneViewer>
 </template>
 
+<style scoped src="@/assets/scene-key.css"></style>
 <style scoped>
 .scene-label {
   position: absolute;
@@ -142,46 +141,5 @@ watch([scene, garden], () => scene.value?.setGarden(garden.value), { flush: 'syn
 .value {
   display: block;
   font-weight: normal;
-}
-.tick {
-  position: absolute;
-  transform: translate(0.2rem, -50%);
-}
-.scale {
-  position: absolute;
-  top: 0.625rem;
-  width: 5.5rem;
-  transform: translateX(-50%);
-  font-weight: bold;
-  text-align: center;
-}
-.tick,
-.scale {
-  font-size: 0.75rem;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.scale {
-  white-space: normal;
-}
-@media (max-width: 575.98px) {
-  .scale {
-    width: 4.5rem;
-  }
-}
-.detail {
-  margin: 0;
-  font-size: 0.875rem;
-}
-.key {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.2rem 0.75rem;
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-.key dd {
-  margin: 0;
 }
 </style>

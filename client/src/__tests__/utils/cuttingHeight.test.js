@@ -44,10 +44,12 @@ describe('stem layout', () => {
     expect(squareMeter(plots).map((stem) => stem.slices)).toEqual([[1, 3], [3, 5], [1, 3]]);
   });
 
-  it('draws one stem per measurement, at its height, without fields overlapping', () => {
+  it('draws one stem per measurement, at its height, in one row without overlaps', () => {
     const fields = stubbleFields(data.fields);
     fields.forEach((field, i) => {
       expect(field.stems.map((stem) => stem.height)).toEqual(data.fields[i].cut_cm);
+      expect(new Set(field.stems.map((stem) => stem.x)).size).toBe(field.stems.length);
+      expect(field.stems.every((stem) => stem.z === 0)).toBe(true);
       if (i === 0) return;
       const left = Math.max(...fields[i - 1].stems.map((stem) => stem.x));
       expect(Math.min(...field.stems.map((stem) => stem.x))).toBeGreaterThan(left);

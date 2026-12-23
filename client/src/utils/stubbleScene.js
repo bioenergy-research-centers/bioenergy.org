@@ -1,8 +1,8 @@
 // Builds the 3D view for the miscanthus cutting-height use case. Scene units are centimeters.
 import {
-  averageSlices, stubbleFields, squareMeter, FIELD_DEPTH, FIELD_WIDTH,
+  averageSlices, stubbleFields, squareMeter, FIELD_WIDTH,
 } from '@/utils/cuttingHeight';
-import { createStage } from '@/utils/sceneStage';
+import { createRuler, createStage } from '@/utils/sceneStage';
 
 export const COLORS = {
   light: '#b9dcae',   // lightest slice
@@ -14,14 +14,25 @@ export const COLORS = {
 
 const SLICE_CM = 4;
 const MEASURED_CM = 44;
-const DRAWN_CM = 118;     // stems are drawn on past the measured part, for context only
+const DRAWN_CM = 90;      // stems are drawn on past the measured part, for context only
 const LIFT_CM = 9;        // gap opened between stubble and harvest
 const THICKNESS = 2.1;    // drawn stem width in cm at an average slice, thicker than life
 
+const FIELD_DEPTH = 14;
+const FIELD_STEM = 0.75;    // radius
+const STRETCH = 2;          // fields are drawn this much taller than wide, to be easier to read
+
+const METER = { position: [124.5, 97, 182.6], target: [12.5, 41, -7.4], width: 190, height: 149 };
 const CAMERAS = {
-  stand: { position: [112, 92, 190], target: [0, 36, 0], width: 168 },
-  cut: { position: [104, 72, 194], target: [0, 28, 0], width: 168 },
-  compare: { position: [-46, 118, 236], target: [0, 10, 4], width: 236 },
+  stand: METER,
+  cut: METER,
+  compare: { position: [28, 75, 225], target: [28, 28, 0], width: 258, height: 150 },
+};
+
+// Height scales, in cm, beside the square meter and at the end of the row of fields.
+export const SCALES = {
+  meter: { title: 'Height above ground', unit: ' cm', ticks: [0, 10, 20, 30, 40], x: 75, z: -40 },
+  compare: { title: 'Stubble height', unit: ' cm', ticks: [0, 10, 20, 30, 40, 50], x: 120, z: 0 },
 };
 
 export function createStubbleScene({ THREE, OrbitControls, canvas, data, reducedMotion }) {
@@ -94,11 +105,23 @@ export function createStubbleScene({ THREE, OrbitControls, canvas, data, reduced
       color: field.source === 'published' ? COLORS.published : COLORS.new,
     });
     field.stems.forEach((stem, i) => {
-      setPiece(mesh, i, stem.x, stem.z, 0, stem.height, THICKNESS * 0.8);
+      setPiece(mesh, i, stem.x, stem.z, 0, stem.height * STRETCH, FIELD_STEM);
     });
+    field.mesh = mesh;
     compare.add(soil(FIELD_WIDTH + 4, FIELD_DEPTH, field.x), mesh);
   });
   stage.scene.add(stand, compare);
+
+  const rulers = {
+    meter: createRuler({ THREE, stage, ...SCALES.meter, line: 0.6 }),
+    compare: createRuler({ THREE, stage, ...SCALES.compare, line: 0.6, heightOf: (cm) => cm * STRETCH }),
+  };
+  const grid = new THREE.LineSegments(
+    new THREE.BufferGeometry().setFromPoints(SCALES.compare.ticks.slice(1).flatMap((cm) =>
+      [fields[0].x - FIELD_WIDTH / 2 - 2, SCALES.compare.x].map((x) => new THREE.Vector3(x, cm * STRETCH, 0)))),
+    new THREE.LineBasicMaterial({ color: '#c3cbd0' }));
+  stand.add(rulers.meter.group);
+  compare.add(rulers.compare.group, grid);
 
   // Splits every stem at the cut: what is below stays, what is above rises by `lift`.
   function placeStems() {
@@ -116,18 +139,22 @@ export function createStubbleScene({ THREE, OrbitControls, canvas, data, reduced
         radius(stem.slices[slicesPerStem - 1]) * 0.85, state.lift);
     });
     for (const mesh of [stubble, harvest, tops]) mesh.instanceMatrix.needsUpdate = true;
-    blade.position.y = cut + state.lift / 2;
+    blade.position.y = cut;     // level with the same height on the ruler
     bladeEdge.position.y = blade.position.y;
   }
 
   function labels() {
     if (state.view === 'compare') {
-      return fields.map((field) => stage.project(field.name, field.x, 0, FIELD_DEPTH / 2 + 9));
+      return [
+        ...rulers.compare.marks(),
+        ...fields.map((field) => stage.project(field.name, field.x, -4, FIELD_DEPTH / 2)),
+      ];
     }
-    const marks = [stage.project('meter', 0, -3, 60)];
+    const marks = [...rulers.meter.marks(), stage.project('meter', 0, -3, 60)];
     if (state.view === 'cut') {
-      const cut = stage.project('cut', 58, blade.position.y, 58);
-      marks.push({ ...cut, left: Math.min(cut.left, stage.size.width - 52) });   // stay in view when rotated
+      const cut = stage.project('cut', -58, blade.position.y, 58);
+      const left = Math.min(Math.max(cut.left, 4), stage.size.width - 100);   // stay in view when rotated
+      marks.push({ ...cut, left });
     }
     return marks;
   }
@@ -153,5 +180,6 @@ export function createStubbleScene({ THREE, OrbitControls, canvas, data, reduced
       stage.requestRender();
     },
     meshes: { stubble, harvest, tops },
+    fields,
   };
 }
