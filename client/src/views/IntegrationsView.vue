@@ -18,7 +18,7 @@ import { integrations } from '@/data/integrations';
             <component :is="item.illustration" class="illustration" />
             <div class="entry-text">
               <h3 class="subsection-header">{{ item.title }}</h3>
-              <p class="text-muted">{{ item.kind }} by {{ item.by }}</p>
+              <p class="text-muted">{{ item.byline }}</p>
               <p>{{ item.blurb }}</p>
               <a
                 v-if="item.href" :href="item.href" class="btn btn-success mt-auto align-self-start"
