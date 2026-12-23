@@ -1,28 +1,24 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import HeaderView from '@/views/HeaderView.vue';
+import CenterCounts from '@/components/use-cases/CenterCounts.vue';
 import CuttingHeightChart from '@/components/use-cases/CuttingHeightChart.vue';
+import NotebookActions from '@/components/use-cases/NotebookActions.vue';
 import NotebookCell from '@/components/use-cases/NotebookCell.vue';
 import StubbleScene from '@/components/use-cases/StubbleScene.vue';
+import { useStepView } from '@/composables/useStepView';
 import { parseNotebook } from '@/utils/notebook';
 import data from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.json';
 import session from '@/examples/miscanthus-cutting-height/mcp_session.json';
 import notebookText from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.ipynb?raw';
 import notebookUrl from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.ipynb?url';
 
-const REPO = 'bioenergy-research-centers/bioenergy.org';
-const FOLDER = 'client/src/examples/miscanthus-cutting-height';
-const folderUrl = `https://github.com/${REPO}/tree/main/${FOLDER}`;
-const colabUrl = `https://colab.research.google.com/github/${REPO}/blob/main/${FOLDER}/miscanthus_cutting_height.ipynb`;
-
 const cells = parseNotebook(notebookText);
 const view = ref('stand');
 const cut = ref(30);
 
 const [broadSearch, narrowSearch, getDataset] = session.calls;
-const centers = Object.entries(session.biomass_records);
-const biomassTotal = centers.reduce((sum, [, count]) => sum + count, 0);
-const largest = Math.max(...centers.map(([, count]) => count));
+const biomassTotal = Object.values(session.biomass_records).reduce((sum, count) => sum + count, 0);
 const sessionDate = new Date(`${session.date}T12:00:00`)
   .toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -35,18 +31,7 @@ const fields = data.fields.map((field) => ({
 const [usual, lowered] = fields.filter((field) => field.source !== 'published');
 const saved = computed(() => (usual.tons - lowered.tons).toFixed(1));
 
-// On wide screens the 3D view stays beside the steps and follows them as you scroll.
-const steps = ref(null);
-let observer = null;
-onMounted(() => {
-  if (!window.matchMedia?.('(min-width: 992px)').matches) return;
-  observer = new IntersectionObserver((entries) => {
-    const current = entries.find((entry) => entry.isIntersecting);
-    if (current) view.value = current.target.dataset.view;
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  steps.value.querySelectorAll('[data-view]').forEach((step) => observer.observe(step));
-});
-onBeforeUnmount(() => observer?.disconnect());
+const steps = useStepView(view);
 </script>
 
 <template>
@@ -61,11 +46,7 @@ onBeforeUnmount(() => observer?.disconnect());
         Start with a question, and let an AI assistant find published data through the Bioenergy.org
         MCP server. Save the data to folders, then compare it with your own field in a notebook.
       </p>
-      <p class="actions">
-        <a :href="notebookUrl" download="miscanthus_cutting_height.ipynb" class="btn btn-success">Download the notebook</a>
-        <a :href="colabUrl" class="btn btn-outline-secondary" target="_blank" rel="noopener noreferrer">Open in Colab</a>
-        <a :href="folderUrl" class="btn btn-outline-secondary" target="_blank" rel="noopener noreferrer">See all files on GitHub</a>
-      </p>
+      <NotebookActions :href="notebookUrl" example="miscanthus-cutting-height" notebook="miscanthus_cutting_height.ipynb" />
 
       <div class="row g-lg-5">
         <div class="col-lg-6 order-lg-2">
@@ -94,16 +75,7 @@ onBeforeUnmount(() => observer?.disconnect());
               One search covers all four Bioenergy Research Centers. On {{ sessionDate }},
               “biomass” matched {{ biomassTotal.toLocaleString('en-US') }} records:
             </p>
-            <table class="centers">
-              <caption class="visually-hidden">Records matching “biomass” at each center</caption>
-              <tbody>
-                <tr v-for="[center, count] in centers" :key="center">
-                  <th scope="row">{{ center }}</th>
-                  <td><span class="bar" :style="{ width: `${(count / largest) * 100}%` }"></span></td>
-                  <td class="count">{{ count }}</td>
-                </tr>
-              </tbody>
-            </table>
+            <CenterCounts :counts="session.biomass_records" caption="Records matching “biomass” at each center" />
             <p>So the assistant narrows down. These are real tool calls from that day:</p>
             <ol class="calls">
               <li>
@@ -240,124 +212,10 @@ onBeforeUnmount(() => observer?.disconnect());
   </main>
 </template>
 
+<style scoped src="@/assets/use-case.css"></style>
 <style scoped>
-.title {
-  color: #04652f;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
-  line-height: 1.1;
-  margin: 0.5rem 0 1rem;
-  text-wrap: balance;
-}
-.intro {
-  max-width: 44rem;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-  margin: 1.5rem 0 2.5rem;
-}
-.btn-success {
-  background-color: #04652f;
-  border-color: #04652f;
-}
-.btn-success:hover {
-  background-color: #0a8843;
-}
-section h3 {
-  color: #04652f;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.75rem;
-}
-[data-view] {
-  padding-bottom: 3.5rem;
-}
-.prompt {
-  background: #fff;
-  border: 1px solid #ddd;
-  padding: 1rem 1.25rem;
-  font-size: 1.0625rem;
-  margin: 1.25rem 0;
-}
-.centers {
-  width: 100%;
-  margin-bottom: 1.25rem;
-}
-.centers th {
-  width: 4.5rem;
-  font-weight: normal;
-}
-.centers td {
-  padding: 0.25rem 0;
-}
-.bar {
-  display: block;
-  height: 1rem;
-  background: #04652f;
-  border-radius: 0 4px 4px 0;
-}
-.centers .count {
-  width: 3rem;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.calls {
-  list-style: none;
-  padding: 0;
-}
-.calls li {
-  background: #fff;
-  border: 1px solid #ddd;
-  border-bottom: 0;
-  padding: 0.75rem 1rem;
-}
-.calls li:last-child {
-  border-bottom: 1px solid #ddd;
-}
-.calls code {
-  color: #212529;
-  font-weight: bold;
-  overflow-wrap: anywhere;
-}
-.calls p {
-  margin: 0.25rem 0 0;
-}
-.tree {
-  background: #fff;
-  border: 1px solid #ddd;
-  padding: 0.875rem 1rem;
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
 .made-up {
   background: #fdf0e5;
   padding: 0.75rem 1rem;
-}
-.results td,
-.results thead th:not(:first-child) {
-  text-align: right;
-}
-.results tbody th {
-  font-weight: normal;
-}
-.results td {
-  font-variant-numeric: tabular-nums;
-}
-.credit {
-  max-width: 48rem;
-  margin-top: 1rem;
-}
-.scene {
-  margin-bottom: 2.5rem;
-}
-@media (min-width: 992px) {
-  .scene {
-    position: sticky;
-    top: 7.5rem;
-    height: min(calc(100vh - 9rem), 42rem);
-  }
 }
 </style>

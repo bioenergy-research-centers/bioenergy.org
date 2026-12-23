@@ -1,8 +1,8 @@
-// Builds the 3D view for the miscanthus cutting-height use case. three.js is passed in, so
-// the page can load it only when the view is needed. Scene units are centimeters.
+// Builds the 3D view for the miscanthus cutting-height use case. Scene units are centimeters.
 import {
   averageSlices, stubbleFields, squareMeter, FIELD_DEPTH, FIELD_WIDTH,
 } from '@/utils/cuttingHeight';
+import { createStage } from '@/utils/sceneStage';
 
 export const COLORS = {
   light: '#b9dcae',   // lightest slice
@@ -24,19 +24,11 @@ const CAMERAS = {
   compare: { position: [-46, 118, 236], target: [0, 10, 4], width: 236 },
 };
 
-export function createStubbleScene({ THREE, OrbitControls, canvas, data, reducedMotion = false }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.shadowMap.enabled = true;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 2000);
-  scene.add(new THREE.HemisphereLight('#ffffff', '#d9cfba', 2.1));
-  const sun = new THREE.DirectionalLight('#fff4dd', 2.2);
-  sun.position.set(-90, 190, 120);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, far: 600 });
-  scene.add(sun);
+export function createStubbleScene({ THREE, OrbitControls, canvas, data, reducedMotion }) {
+  const state = { view: 'stand', cut: 30, lift: 0 };
+  const stage = createStage({
+    THREE, OrbitControls, canvas, cameras: CAMERAS, reach: 150, labels, reducedMotion,
+  });
 
   const averages = averageSlices(data.plots);
   const averageSlice = averages.reduce((sum, g) => sum + g, 0) / averages.length;
@@ -106,19 +98,7 @@ export function createStubbleScene({ THREE, OrbitControls, canvas, data, reduced
     });
     compare.add(soil(FIELD_WIDTH + 4, FIELD_DEPTH, field.x), mesh);
   });
-  scene.add(stand, compare);
-
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableZoom = false;
-  controls.enablePan = false;
-  controls.minPolarAngle = 0.6;
-  controls.maxPolarAngle = 1.5;
-  canvas.style.touchAction = 'pan-y';   // let a finger scroll the page past the view
-
-  const state = { view: 'stand', cut: 30, lift: 0, size: [1, 1] };
-  let frame = 0;
-  let tween = 0;
-  let onRender = () => {};
+  stage.scene.add(stand, compare);
 
   // Splits every stem at the cut: what is below stays, what is above rises by `lift`.
   function placeStems() {
@@ -140,99 +120,37 @@ export function createStubbleScene({ THREE, OrbitControls, canvas, data, reduced
     bladeEdge.position.y = blade.position.y;
   }
 
-  // Backs the camera off on narrow screens so the whole subject stays in view.
-  function cameraFor(view) {
-    const { position, target, width } = CAMERAS[view];
-    const at = new THREE.Vector3(...target);
-    const offset = new THREE.Vector3(...position).sub(at);
-    const halfWidth = Math.tan((camera.fov * Math.PI) / 360) * offset.length() * camera.aspect;
-    return { at, position: at.clone().add(offset.multiplyScalar(Math.max(1, width / 2 / halfWidth))) };
-  }
-
-  // Where to put the HTML labels, in pixels from the top left of the canvas.
   function labels() {
-    const [width, height] = state.size;
-    const project = (key, x, y, z) => {
-      const point = new THREE.Vector3(x, y, z).project(camera);
-      return { key, left: ((point.x + 1) / 2) * width, top: ((1 - point.y) / 2) * height };
-    };
     if (state.view === 'compare') {
-      return fields.map((field) => project(field.name, field.x, 0, FIELD_DEPTH / 2 + 9));
+      return fields.map((field) => stage.project(field.name, field.x, 0, FIELD_DEPTH / 2 + 9));
     }
-    const marks = [project('meter', 0, -3, 60)];
+    const marks = [stage.project('meter', 0, -3, 60)];
     if (state.view === 'cut') {
-      const cut = project('cut', 58, blade.position.y, 58);
-      marks.push({ ...cut, left: Math.min(cut.left, width - 52) });   // stay in view when rotated
+      const cut = stage.project('cut', 58, blade.position.y, 58);
+      marks.push({ ...cut, left: Math.min(cut.left, stage.size.width - 52) });   // stay in view when rotated
     }
     return marks;
   }
 
-  function render() {
-    frame = 0;
-    controls.update();
-    renderer.render(scene, camera);
-    onRender(labels());
-  }
-  const requestRender = () => {
-    if (!frame) frame = requestAnimationFrame(render);
-  };
-  controls.addEventListener('change', requestRender);
-
-  function moveTo(view, lift) {
-    cancelAnimationFrame(tween);
-    const goal = cameraFor(view);
-    const from = { position: camera.position.clone(), at: controls.target.clone(), lift: state.lift };
-    const start = performance.now();
-    const step = (now) => {
-      const t = reducedMotion ? 1 : Math.min(Math.max(now - start, 0) / 700, 1);
-      const eased = 1 - (1 - t) ** 3;
-      camera.position.lerpVectors(from.position, goal.position, eased);
-      controls.target.lerpVectors(from.at, goal.at, eased);
-      state.lift = from.lift + (lift - from.lift) * eased;
-      placeStems();
-      requestRender();
-      if (t < 1) tween = requestAnimationFrame(step);
-    };
-    step(start);
-  }
-
   return {
+    ...stage,
     setView(view) {
       state.view = view;
       stand.visible = view !== 'compare';
       compare.visible = view === 'compare';
       blade.visible = view === 'cut';
       bladeEdge.visible = view === 'cut';
-      moveTo(view, view === 'cut' ? LIFT_CM : 0);
+      const from = state.lift;
+      const lift = view === 'cut' ? LIFT_CM : 0;
+      stage.moveTo(view, (progress) => {
+        state.lift = from + (lift - from) * progress;
+        placeStems();
+      });
     },
     setCut(cm) {
       state.cut = cm;
       placeStems();
-      requestRender();
-    },
-    resize(width, height, pixelRatio = 1) {
-      state.size = [width, height];
-      renderer.setPixelRatio(Math.min(pixelRatio, 2));
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      const { at, position } = cameraFor(state.view);
-      camera.position.copy(position);
-      controls.target.copy(at);
-      requestRender();
-    },
-    onRender(callback) {
-      onRender = callback;
-    },
-    dispose() {
-      cancelAnimationFrame(frame);
-      cancelAnimationFrame(tween);
-      controls.dispose();
-      scene.traverse((object) => {
-        object.geometry?.dispose();
-        object.material?.dispose();
-      });
-      renderer.dispose();
+      stage.requestRender();
     },
     meshes: { stubble, harvest, tops },
   };

@@ -75,6 +75,12 @@ const router = createRouter({
             component: () => import('../views/use-cases/MiscanthusCuttingHeightView.vue'),
             meta: { title: 'How much miscanthus is left in the field? - Bioenergy.org' }
         },
+        {
+            path: '/use-cases/switchgrass-fuel-and-winter',
+            name: 'switchgrassFuelAndWinter',
+            component: () => import('../views/use-cases/SwitchgrassFuelAndWinterView.vue'),
+            meta: { title: 'Which switchgrass makes cheap fuel and survives the winter? - Bioenergy.org' }
+        },
     ]
 });
 

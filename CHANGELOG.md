@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Integrations & Use Cases page (`/integrations`), linked from the header as "Use Cases". It
   features the Populus portal and a how-to (`/use-cases/miscanthus-cutting-height`) that goes
   from an MCP search to data folders to a Jupyter notebook, with an interactive 3D view (#299).
+- A second how-to (`/use-cases/switchgrass-fuel-and-winter`) that joins switchgrass data from
+  JBEI and CBI, plant by plant, and shows it on a 3D map (#299).
 
 ### Fixed
 

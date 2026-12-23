@@ -221,7 +221,7 @@ The [Integrations & Use Cases](https://bioenergy.org/integrations) page lists we
 1. Add an illustration component (`viewBox="0 0 600 240"`) in `client/src/components/use-cases/`.
 2. Add an entry in `client/src/data/integrations.js`, with an `href` for another website or a `to` route for a page on this one.
 
-Files behind a worked example live in `client/src/examples/`. The page for [miscanthus cutting height](client/src/examples/miscanthus-cutting-height/) reads its code, results and 3D view from the notebook and the JSON file it writes, so re-run the notebook to update the page.
+Files behind a worked example live in `client/src/examples/`. The pages for [miscanthus cutting height](client/src/examples/miscanthus-cutting-height/) and [switchgrass fuel and winter survival](client/src/examples/switchgrass-fuel-and-winter/) read their code, results and 3D views from a notebook and the JSON file it writes, so re-run the notebook to update a page. Pages share their styles (`client/src/assets/use-case.css`), the frame for a 3D view (`SceneViewer.vue`) and its camera, lights and labels (`client/src/utils/sceneStage.js`).
 
 ### Import BRC Data Feeds
 

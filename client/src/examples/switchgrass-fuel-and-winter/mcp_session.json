@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-23",
+ "server": "https://mcp.bioenergy.org/mcp",
+ "switchgrass_records": { "CABBI": 28, "CBI": 69, "GLBRC": 28, "JBEI": 128 },
+ "calls": [
+  {
+   "tool": "search_datasets",
+   "arguments": { "q": "switchgrass GWAS" },
+   "total_results": 7,
+   "items": [
+    { "uid": "CBI_https://www.osti.gov/biblio/3989267" },
+    { "uid": "JBEI_text:1e99678f4b79" },
+    { "uid": "JBEI_https://github.com/Alice-MacQueen/switchgrassGWAS" },
+    { "uid": "GLBRC_avanwallendael/rust_GWAS" },
+    { "uid": "GLBRC_PRJNA1106013" },
+    { "uid": "GLBRC_PRJNA622568" },
+    { "uid": "JBEI_text:16f51aa1f9ca" }
+   ]
+  },
+  {
+   "tool": "get_dataset",
+   "arguments": { "uid": "JBEI_https://github.com/Alice-MacQueen/switchgrassGWAS" },
+   "dataset_url": "https://github.com/Alice-MacQueen/switchgrassGWAS"
+  },
+  {
+   "tool": "search_datasets",
+   "arguments": { "q": "switchgrass variants yield", "brc": ["CBI"] },
+   "total_results": 5,
+   "items": [
+    { "uid": "CBI_https://www.osti.gov/biblio/2566770" },
+    { "uid": "CBI_https://www.osti.gov/biblio/2217356" },
+    { "uid": "CBI_https://www.osti.gov/biblio/3029694" }
+   ]
+  },
+  {
+   "tool": "get_dataset",
+   "arguments": { "uid": "CBI_https://www.osti.gov/biblio/2217356" },
+   "dataset_url": "https://labkey.ornl.gov/labkey/CBI/Field/PUBLIC_DATA/84_switchgrass_variants/project-begin.view?"
+  }
+ ]
+}

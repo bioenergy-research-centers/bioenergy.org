@@ -13,7 +13,7 @@ import { integrations } from '@/data/integrations';
       </p>
 
       <div class="row g-4">
-        <div v-for="item in integrations" :key="item.id" class="col-lg-6">
+        <div v-for="item in integrations" :key="item.id" class="col-md-6 col-lg-4">
           <article class="entry">
             <component :is="item.illustration" class="illustration" />
             <div class="entry-text">

@@ -1,35 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as THREE from 'three';
 import { createStubbleScene } from '@/utils/stubbleScene';
 import data from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.json';
-
-// jsdom has no WebGL, so the renderer and controls are stand-ins that only do what the scene
-// relies on: aim the camera and update its matrices. The geometry is real.
-class FakeRenderer {
-  constructor() {
-    this.shadowMap = {};
-    this.render = (scene, camera) => camera.updateMatrixWorld();
-    this.setSize = vi.fn();
-    this.setPixelRatio = vi.fn();
-    this.dispose = vi.fn();
-  }
-}
-class FakeControls extends THREE.EventDispatcher {
-  constructor(camera) {
-    super();
-    this.target = new THREE.Vector3();
-    this.update = () => camera.lookAt(this.target);
-    this.dispose = vi.fn();
-  }
-}
-
-// Bottom and top of one drawn piece, or null when it is hidden.
-function span(mesh, i) {
-  const matrix = new THREE.Matrix4();
-  mesh.getMatrixAt(i, matrix);
-  const { elements } = matrix;
-  return elements[5] === 0 ? null : [elements[13], elements[13] + elements[5]];
-}
+import { FakeControls, fakeThree, span } from './sceneStandIns';
 
 describe('createStubbleScene', () => {
   let scene;
@@ -38,7 +10,7 @@ describe('createStubbleScene', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
     scene = createStubbleScene({
-      THREE: { ...THREE, WebGLRenderer: FakeRenderer },
+      THREE: fakeThree,
       OrbitControls: FakeControls,
       canvas: document.createElement('canvas'),
       data,

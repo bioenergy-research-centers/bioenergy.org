@@ -3,6 +3,7 @@
 // `to` for a page on this one.
 import PoplarIllustration from '@/components/use-cases/PoplarIllustration.vue';
 import StubbleIllustration from '@/components/use-cases/StubbleIllustration.vue';
+import SwitchgrassIllustration from '@/components/use-cases/SwitchgrassIllustration.vue';
 
 export const integrations = [
   {
@@ -22,5 +23,14 @@ export const integrations = [
     action: 'Follow the steps',
     to: { name: 'miscanthusCuttingHeight' },
     illustration: StubbleIllustration,
+  },
+  {
+    id: 'switchgrass-fuel-and-winter',
+    title: 'Joining data from two research centers',
+    byline: 'How-to by Bioenergy.org',
+    blurb: 'Which switchgrass makes cheap fuel and survives the winter? Two centers grew many of the same plants. Find both studies, join them in a notebook, and explore the results on a 3D map.',
+    action: 'Follow the steps',
+    to: { name: 'switchgrassFuelAndWinter' },
+    illustration: SwitchgrassIllustration,
   },
 ];

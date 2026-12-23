@@ -1,0 +1,81 @@
+/* Shared by the worked examples in views/use-cases. Import it as a scoped style. */
+.title {
+  color: #04652f;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.1;
+  margin: 0.5rem 0 1rem;
+  text-wrap: balance;
+}
+.intro {
+  max-width: 44rem;
+}
+section h3 {
+  color: #04652f;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+}
+[data-view] {
+  padding-bottom: 3.5rem;
+}
+.prompt {
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 1rem 1.25rem;
+  font-size: 1.0625rem;
+  margin: 1.25rem 0;
+}
+.calls {
+  list-style: none;
+  padding: 0;
+}
+.calls li {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-bottom: 0;
+  padding: 0.75rem 1rem;
+}
+.calls li:last-child {
+  border-bottom: 1px solid #ddd;
+}
+.calls code {
+  color: #212529;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.calls p {
+  margin: 0.25rem 0 0;
+}
+.tree {
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.results td,
+.results thead th:not(:first-child) {
+  text-align: right;
+}
+.results tbody th {
+  font-weight: normal;
+}
+.results td {
+  font-variant-numeric: tabular-nums;
+}
+.credit {
+  max-width: 48rem;
+  margin-top: 1rem;
+}
+.scene {
+  margin-bottom: 2.5rem;
+}
+@media (min-width: 992px) {
+  .scene {
+    position: sticky;
+    top: 7.5rem;
+    height: min(calc(100vh - 9rem), 42rem);
+  }
+}
