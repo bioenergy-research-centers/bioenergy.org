@@ -15,7 +15,7 @@ Origins, genetic groups, yields and winter survival.
 
 | File | What it holds | SHA-256 |
 |---|---|---|
-| `pvdiv_phenotypes.rda` | Climate of origin, winter survival, and dry weight in grams per plant in Texas, Missouri and Michigan in 2019 | `9f5aa13347dd7273542cf1030e20f268f4bc1eb40374dbc51b090d755fdd50fa` |
+| `pvdiv_phenotypes.rda` | Climate of origin, winter survival, and dry weight in grams per plant in the Texas, Missouri and Michigan test gardens in 2019 | `9f5aa13347dd7273542cf1030e20f268f4bc1eb40374dbc51b090d755fdd50fa` |
 | `pvdiv_metadata.rda` | Genetic group, and where each plant came from | `53c5de6fa85565f3fd3ef5dc9baee8b47424a1a25effce9924101ec9afc22a06` |
 
 The package's [data.R](https://github.com/Alice-MacQueen/switchgrassGWAS/blob/33264dc7ba0b54aff031620af171aeedb4d8a82d/R/data.R) describes every column. The unit of dry weight comes from the paper's supplementary data description.

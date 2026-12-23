@@ -76,6 +76,6 @@ section h3 {
   .scene {
     position: sticky;
     top: 7.5rem;
-    height: min(calc(100vh - 9rem), 42rem);
+    height: min(calc(100vh - 9rem), 46rem);
   }
 }

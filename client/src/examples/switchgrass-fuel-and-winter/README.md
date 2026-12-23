@@ -1,6 +1,6 @@
 # Which switchgrass makes cheap fuel and survives the winter?
 
-A worked example that joins data from two Bioenergy Research Centers. One study, cataloged by JBEI, recorded where hundreds of switchgrass plants came from, how much they grew in three gardens, and whether they lived through a northern winter. Another, cataloged by CBI, estimated the price of fuel made from 84 of the plants. All of the data is real.
+A worked example that joins data from two Bioenergy Research Centers. One study, cataloged by JBEI, recorded where hundreds of switchgrass plants came from, how much they grew in three test gardens, and whether they lived through a northern winter. Another, cataloged by CBI, estimated the price of fuel made from 84 of the plants. All of the data is real.
 
 The illustrated version is at <https://bioenergy.org/use-cases/switchgrass-fuel-and-winter>.
 

@@ -3,14 +3,19 @@
 //
 // `cameras` maps each view to { position, target, width }, where `width` is how much of the
 // scene has to stay in sight. `labels` returns the marks to place in HTML after each render.
+//
+// Give `flat` as { width, height } to draw without perspective, keeping that much in sight.
+// Equal heights then look equal wherever they stand, so they can be read against a scale.
 export function createStage({
-  THREE, OrbitControls, canvas, cameras, reach, labels, reducedMotion = false,
+  THREE, OrbitControls, canvas, cameras, reach, labels, flat = null, reducedMotion = false,
 }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 2000);
+  const camera = flat
+    ? new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000)
+    : new THREE.PerspectiveCamera(30, 1, 1, 2000);
   scene.add(new THREE.HemisphereLight('#ffffff', '#d9cfba', 2.1));
   const sun = new THREE.DirectionalLight('#fff4dd', 2.2);
   sun.position.set(-0.6 * reach, 1.27 * reach, 0.8 * reach);
@@ -39,6 +44,7 @@ export function createStage({
     const { position, target, width } = cameras[view];
     const at = new THREE.Vector3(...target);
     const offset = new THREE.Vector3(...position).sub(at);
+    if (flat) return { at, position: at.clone().add(offset) };
     const halfWidth = Math.tan((camera.fov * Math.PI) / 360) * offset.length() * camera.aspect;
     return { at, position: at.clone().add(offset.multiplyScalar(Math.max(1, width / 2 / halfWidth))) };
   }
@@ -86,7 +92,13 @@ export function createStage({
       Object.assign(size, { width, height });
       renderer.setPixelRatio(Math.min(pixelRatio, 2));
       renderer.setSize(width, height, false);
-      camera.aspect = width / height;
+      if (flat) {
+        const right = Math.max(flat.width, (flat.height * width) / height) / 2;
+        const top = (right * height) / width;
+        Object.assign(camera, { left: -right, right, top, bottom: -top });
+      } else {
+        camera.aspect = width / height;
+      }
       camera.updateProjectionMatrix();
       const { at, position } = cameraFor(current);
       camera.position.copy(position);

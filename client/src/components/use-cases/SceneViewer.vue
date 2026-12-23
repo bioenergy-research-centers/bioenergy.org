@@ -87,6 +87,10 @@ function point(event) {
       </button>
     </div>
 
+    <div v-if="$slots.heading" class="heading">
+      <slot name="heading"></slot>
+    </div>
+
     <div ref="stage" class="stage" @pointermove="point" @pointerup="point" @pointerleave="picked = null">
       <p v-if="failed" class="fallback">
         Your browser can't show the 3D view. The charts and tables on this page have the same numbers.
@@ -135,6 +139,15 @@ function point(event) {
   border-bottom-color: #04652f;
   color: #04652f;
   font-weight: bold;
+}
+.btn-group,
+.heading,
+.caption {
+  flex-shrink: 0;   /* on short screens the picture gives way, not the text */
+}
+.heading {
+  padding: 0.75rem 1rem 0.5rem;
+  background: #f3f7fa;
 }
 .stage {
   position: relative;

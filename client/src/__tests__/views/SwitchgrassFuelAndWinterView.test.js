@@ -4,7 +4,7 @@ import SwitchgrassFuelAndWinterView from '@/views/use-cases/SwitchgrassFuelAndWi
 
 vi.mock('@/views/HeaderView.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/components/use-cases/SwitchgrassMap.vue', () => ({
-  default: { name: 'SwitchgrassMap', props: ['plants', 'view', 'garden'], template: '<div />' },
+  default: { name: 'SwitchgrassMap', props: ['plants', 'sources', 'view', 'garden'], template: '<div />' },
 }));
 
 const mountPage = () =>
@@ -41,6 +41,14 @@ describe('SwitchgrassFuelAndWinterView', () => {
     expect(wrapper.getComponent({ name: 'SwitchgrassMap' }).props('garden')).toBe('Missouri');
     expect(predictions.props('points')).toHaveLength(442);
     expect(predictions.text()).toContain('explains 14%');
+  });
+
+  it('names the source under every chart and results table', () => {
+    const sources = mountPage().findAll('.source').map((source) => source.text());
+    expect(sources).toHaveLength(4);
+    sources.forEach((source) => expect(source).toMatch(/Lovell et al\. \(2021\)/));
+    expect(sources[1]).toContain('PKLE_BIOMASS');
+    expect(sources[2]).toContain('Happs et al. (2024)');
   });
 
   it('credits both studies and links to the notebook', () => {

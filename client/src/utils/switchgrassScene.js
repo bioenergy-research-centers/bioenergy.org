@@ -5,18 +5,26 @@ import { GARDENS, GROUP_COLORS, placePlants, project } from '@/utils/switchgrass
 
 const KM = 1 / 50;
 const RADIUS = 0.3;
-const TALLEST = 22;          // the highest yield in any garden, so gardens can be compared
-const ALL_SURVIVED = 12;
 const YIELD_PIN = 25;
 const WINTER_PINS = { Dakota: 19, Nebraska: 15, Missouri: 11 };   // stepped, so labels don't collide
 const PALE = 0.5;            // plants that lost copies fade this far toward white
 const THIN = 0.55;           // and are drawn this wide
 
 const CAMERAS = {
-  yield: { position: [-8, 94, 88], target: [-3, 2, 1], width: 84 },
-  survival: { position: [-8, 88, 94], target: [-3, 2, 1], width: 84 },
-  both: { position: [-8, 88, 94], target: [-3, 2, 1], width: 84 },
+  yield: { position: [-8, 89, 91], target: [-1, 2, 2] },
+  survival: { position: [-8, 91, 89], target: [-1, 4, 0] },   // room for the garden names on top
+  both: { position: [-8, 87, 94], target: [-1, 0, 5] },       // and for a plant's label below
 };
+const FRAME = { width: 82, height: 54 };
+
+// The height scale for each view, drawn in the Atlantic. `top` is how tall its last tick stands.
+const SCALE_AT = [29, 17];
+export const SCALES = {
+  yield: { title: 'Dry weight per plant', unit: ' kg', ticks: [0, 2, 4, 6, 8], top: 24 },
+  survival: { title: 'Copies that survived', unit: '%', ticks: [0, 50, 100], top: 12 },
+  both: { title: 'Metric tons per hectare', unit: '', ticks: [0, 10, 20, 30, 40], top: 24 },
+};
+const heightFor = (view, value) => (value / SCALES[view].ticks.at(-1)) * SCALES[view].top;
 
 export const LABELED = { best: 'J016.A', cheapest: 'J463.A' };
 
@@ -25,7 +33,7 @@ export function createSwitchgrassScene({
 }) {
   const state = { view: 'yield', garden: 'Texas' };
   const stage = createStage({
-    THREE, OrbitControls, canvas, cameras: CAMERAS, reach: 60, labels, reducedMotion,
+    THREE, OrbitControls, canvas, cameras: CAMERAS, flat: FRAME, reach: 60, labels, reducedMotion,
   });
   const at = (lat, lon) => project(lat, lon).map((km) => km * KM);
 
@@ -50,8 +58,6 @@ export function createSwitchgrassScene({
   stage.scene.add(land(map.states, '#e6ddc8', 0.8), land(map.neighbors, '#f0ebdf', 0.6), borders);
 
   const placed = placePlants(plants, (RADIUS * 2.1) / KM);
-  const tallest = Math.max(...plants.flatMap((plant) => Object.values(plant.yields)));
-  const mostTons = Math.max(...plants.map((plant) => plant.tons));
   const columns = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(RADIUS, RADIUS, 1, 10).translate(0, 0.5, 0),
     new THREE.MeshStandardMaterial({ roughness: 0.8 }), placed.length);
@@ -69,10 +75,25 @@ export function createSwitchgrassScene({
     return [name, pin];
   }));
 
+  const [scaleX, scaleZ] = SCALE_AT;
+  const rulers = Object.fromEntries(Object.entries(SCALES).map(([view, { ticks, top }]) => {
+    const ruler = new THREE.Group();
+    const ink = new THREE.MeshBasicMaterial({ color: '#212529' });
+    const bar = (width, height, x, y) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.2), ink);
+      mesh.position.set(scaleX + x, y, scaleZ);
+      ruler.add(mesh);
+    };
+    bar(0.2, top, 0, top / 2);
+    ticks.forEach((tick) => bar(1.1, 0.2, 0.55, heightFor(view, tick)));
+    stage.scene.add(ruler);
+    return [view, ruler];
+  }));
+
   const heightOf = {
-    yield: (plant) => ((plant.yields[state.garden] ?? 0) / tallest) * TALLEST,
-    survival: (plant) => (plant.survival ?? 0) * ALL_SURVIVED,
-    both: (plant) => (plant.price === null || plant.survival === null ? 0 : (plant.tons / mostTons) * TALLEST),
+    yield: (plant) => heightFor('yield', (plant.yields[state.garden] ?? 0) / 1000),
+    survival: (plant) => heightFor('survival', (plant.survival ?? 0) * 100),
+    both: (plant) => (plant.price === null || plant.survival === null ? 0 : heightFor('both', plant.tons)),
   };
   const lostCopies = (plant) => state.view === 'both' && plant.survival < 1;
   const heights = new Float32Array(placed.length);
@@ -97,6 +118,7 @@ export function createSwitchgrassScene({
       pin.visible = name in shown;
       pin.scale.y = shown[name] ?? 1;
     });
+    Object.entries(rulers).forEach(([name, ruler]) => { ruler.visible = name === view; });
     placed.forEach((plant, i) => {
       const color = new THREE.Color(GROUP_COLORS[plant.group]);
       if (lostCopies(plant)) color.lerp(white, PALE);
@@ -113,6 +135,18 @@ export function createSwitchgrassScene({
   }
 
   function labels() {
+    const { ticks, title, unit } = SCALES[state.view];
+    return [
+      ...ticks.map((tick) => ({
+        ...stage.project(`tick-${tick}`, scaleX + 1.3, heightFor(state.view, tick), scaleZ),
+        tick: `${tick}${unit}`,
+      })),
+      { ...stage.project('scale', scaleX, 0, scaleZ), scale: title },
+      ...callouts(),
+    ];
+  }
+
+  function callouts() {
     if (state.view === 'both') {
       return Object.values(LABELED).map((id) => {
         const i = placed.findIndex((plant) => plant.id === id);

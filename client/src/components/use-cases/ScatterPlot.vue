@@ -79,6 +79,7 @@ function follow(event) {
       </template>
       <circle v-if="nearest" class="nearest" :cx="nearest.cx" :cy="nearest.cy" r="7" />
     </svg>
+    <p v-if="$slots.source" class="source">Source: <slot name="source"></slot></p>
   </figure>
 </template>
 
@@ -98,6 +99,10 @@ svg {
 text {
   font-size: 13px;
   fill: #5a6268;
+}
+.source {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
 }
 .name {
   font-weight: bold;

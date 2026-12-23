@@ -1,13 +1,14 @@
 // Data helpers for the switchgrass use case.
 export const GROUP_COLORS = { Gulf: '#d9650b', Atlantic: '#04652f', Midwest: '#2f6fd0' };
 
-// The study's gardens that this example uses, placed by town.
+// The study's test gardens that this example uses, placed by town. `column` is where the
+// study's data keeps the yield.
 export const GARDENS = {
-  Texas: { town: 'Austin', lat: 30.27, lon: -97.74 },
-  Missouri: { town: 'Columbia', lat: 38.95, lon: -92.33 },
-  Michigan: { town: 'Hickory Corners', lat: 42.42, lon: -85.38 },
-  Nebraska: { town: 'Lincoln', lat: 40.81, lon: -96.7 },
-  Dakota: { town: 'Brookings', lat: 44.31, lon: -96.8 },
+  Texas: { town: 'Austin, Texas', column: 'PKLE_BIOMASS', lat: 30.27, lon: -97.74 },
+  Missouri: { town: 'Columbia, Missouri', column: 'CLMB_BIOMASS', lat: 38.95, lon: -92.33 },
+  Michigan: { town: 'Hickory Corners, Michigan', column: 'KBSM_BIOMASS', lat: 42.42, lon: -85.38 },
+  Nebraska: { town: 'Lincoln, Nebraska', lat: 40.81, lon: -96.7 },
+  Dakota: { town: 'Brookings, South Dakota', lat: 44.31, lon: -96.8 },
 };
 
 // Turns the notebook's columns into one object per plant.

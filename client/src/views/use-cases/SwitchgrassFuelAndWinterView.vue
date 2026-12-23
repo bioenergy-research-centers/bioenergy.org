@@ -2,14 +2,16 @@
 import { computed, ref } from 'vue';
 import HeaderView from '@/views/HeaderView.vue';
 import CenterCounts from '@/components/use-cases/CenterCounts.vue';
+import GardenPicker from '@/components/use-cases/GardenPicker.vue';
 import GroupKey from '@/components/use-cases/GroupKey.vue';
 import NotebookActions from '@/components/use-cases/NotebookActions.vue';
 import NotebookCell from '@/components/use-cases/NotebookCell.vue';
 import ScatterPlot from '@/components/use-cases/ScatterPlot.vue';
+import StudySource from '@/components/use-cases/StudySource.vue';
 import SwitchgrassMap from '@/components/use-cases/SwitchgrassMap.vue';
 import { useStepView } from '@/composables/useStepView';
 import { parseNotebook } from '@/utils/notebook';
-import { GROUP_COLORS, plantList } from '@/utils/switchgrass';
+import { GARDENS, GROUP_COLORS, plantList } from '@/utils/switchgrass';
 import data from '@/examples/switchgrass-fuel-and-winter/switchgrass_fuel_and_winter.json';
 import session from '@/examples/switchgrass-fuel-and-winter/mcp_session.json';
 import notebookText from '@/examples/switchgrass-fuel-and-winter/switchgrass_fuel_and_winter.ipynb?raw';
@@ -33,10 +35,11 @@ const dollars = (price) => `$${price.toFixed(2)}`;
 const [gulf, , midwest] = data.groups;
 
 // Yields run from a few grams to several kilograms, so both axes are logarithmic.
+const gardenNames = data.gardens.map((item) => item.name);
 const r2 = Object.fromEntries(data.gardens.map((item) => [item.name, item.r2]));
 const GRAMS = [[1, '1 g'], [10, '10 g'], [100, '100 g'], [1000, '1 kg'], [10000, '10 kg']];
-const predictedAxis = { title: 'Predicted yield per plant', min: 100, max: 10000, log: true, ticks: GRAMS.slice(2) };
-const measuredAxis = { title: 'Measured yield per plant', min: 1, max: 10000, log: true, ticks: GRAMS };
+const predictedAxis = { title: 'Predicted dry weight per plant', min: 100, max: 10000, log: true, ticks: GRAMS.slice(2) };
+const measuredAxis = { title: 'Measured dry weight per plant', min: 1, max: 10000, log: true, ticks: GRAMS };
 const predictions = computed(() => plants
   .filter((plant) => plant.predicted[garden.value] !== null)
   .map((plant) => {
@@ -55,11 +58,11 @@ const [kanlow] = hardy;
 const secondKanlow = hardy.find((plant) => plant.id === 'J016.B');
 const cheapest = both.reduce((best, plant) => (plant.price < best.price ? plant : best));
 const survivalAxis = {
-  title: 'Copies that survived a northern winter', min: -0.03, max: 1.03,
+  title: 'Copies that survived the winter of 2018–2019', min: -0.03, max: 1.03,
   ticks: [0, 0.25, 0.5, 0.75, 1].map((share) => [share, percent(share)]),
 };
 const priceAxis = {
-  title: 'Estimated ethanol price per gallon', min: 2.1, max: 2.8,
+  title: 'Estimated ethanol price (US dollars per gallon)', min: 2.1, max: 2.8,
   ticks: [2.2, 2.4, 2.6, 2.8].map((price) => [price, dollars(price)]),
 };
 const prices = both.map((plant) => ({
@@ -91,7 +94,7 @@ const prices = both.map((plant) => ({
 
       <div class="row g-lg-5">
         <div class="col-lg-6 order-lg-2">
-          <SwitchgrassMap v-model:view="view" v-model:garden="garden" :plants="plants" class="scene" />
+          <SwitchgrassMap v-model:view="view" v-model:garden="garden" :plants="plants" :sources="data.sources" class="scene" />
         </div>
 
         <div ref="steps" class="col-lg-6 order-lg-1">
@@ -174,18 +177,24 @@ const prices = both.map((plant) => ({
           <section data-view="yield">
             <h3>4. Southern plants grow the most</h3>
             <p>
-              The first study copied each plant and grew the copies in gardens from Texas to South
-              Dakota. Its open files include yields from three of them. Switch between gardens on the
-              map: plants from the Gulf group come out ahead in all three, and by the most in Texas.
+              The first study gathered plants from across the United States and northern Mexico,
+              copied them, and grew the copies side by side in test gardens. Within one garden, the
+              soil and weather are the same, so differences in yield come mostly from the plants. The
+              open files include yields from three gardens, in Texas, Missouri and Michigan.
+            </p>
+            <p>
+              On the map, each column stands where a plant came from, and its height is how much that
+              plant grew in the test garden you choose. Plants from the Gulf group come out ahead in
+              all three gardens, and by the most in Texas.
             </p>
             <div class="table-responsive">
               <table class="table table-sm results">
-                <caption>Median dry weight per plant, and average winter survival</caption>
+                <caption>Median dry weight per plant in each test garden, and average winter survival</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Group</th>
-                    <th v-for="item in data.gardens" :key="item.name" scope="col">{{ item.name }}</th>
-                    <th scope="col">Survived</th>
+                    <th scope="col">Genetic group</th>
+                    <th v-for="name in gardenNames" :key="name" scope="col">{{ name }} garden</th>
+                    <th scope="col">Copies that survived</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -197,51 +206,48 @@ const prices = both.map((plant) => ({
                 </tbody>
               </table>
             </div>
+            <p class="source">Source: <StudySource :source="panel" /></p>
           </section>
 
           <section data-view="survival">
             <h3>5. But many die in a northern winter</h3>
             <p>
               On average, {{ percent(gulf.survival) }} of the copies of a Gulf plant lived through the
-              winter of 2018–2019 in the study's northern gardens. For Midwest plants it was
-              {{ percent(midwest.survival) }}.
+              winter of 2018–2019 in three northern test gardens: Brookings, South Dakota; Lincoln,
+              Nebraska; and Columbia, Missouri. For Midwest plants it was {{ percent(midwest.survival) }}.
             </p>
             <NotebookCell :cell="cells.groups" label="From the notebook" />
             <p>
-              This also affects the yields. Missouri has none for plants that survived nowhere in the
-              north, so its figures describe the survivors.
+              This also affects the yields. The Missouri garden has none for plants that survived
+              nowhere in the north, so its figures describe the survivors.
             </p>
           </section>
 
           <section data-view="yield">
-            <h3>6. Origin predicts yield in Texas, but not up north</h3>
+            <h3>6. Origin predicts yield in the Texas garden, but not farther north</h3>
             <p>
               If you know the climate a plant came from and its genetic group, can you predict its
               yield? The notebook fits a simple model, then tests it on plants from places the model
               never saw.
             </p>
             <ScatterPlot
-              :title="`Predicted and measured yield in ${garden}`"
-              :hint="`The model explains ${percent(r2[garden])} of the differences. Point at a dot to see its plant.`"
-              :description="`Scatter plot of ${predictions.length} plants in ${garden}. The model explains ${percent(r2[garden])} of the differences in yield.`"
+              :title="`Predicted and measured dry weight in the ${GARDENS[garden].town}, test garden`"
+              :hint="`${predictions.length} plants. The model explains ${percent(r2[garden])} of the differences. Point at a dot to see its plant.`"
+              :description="`Scatter plot of ${predictions.length} plants grown in ${GARDENS[garden].town}. The model explains ${percent(r2[garden])} of the differences in yield.`"
               :points="predictions" :x-axis="predictedAxis" :y-axis="measuredAxis" diagonal
             >
-              <div class="d-flex flex-wrap gap-2 my-2" role="group" aria-label="Garden">
-                <button
-                  v-for="item in data.gardens" :key="item.name" type="button" class="btn btn-sm"
-                  :class="garden === item.name ? 'btn-success' : 'btn-outline-secondary'"
-                  :aria-pressed="garden === item.name" @click="garden = item.name"
-                >
-                  {{ item.name }}
-                </button>
-              </div>
+              <GardenPicker v-model="garden" :gardens="gardenNames" class="my-2" />
               <GroupKey />
+              <template #source>
+                <StudySource :source="panel" :columns="[GARDENS[garden].column]" />
+                Predictions: the notebook.
+              </template>
             </ScatterPlot>
             <p>
               A perfect prediction would sit on the dashed line. The model explains
-              {{ percent(r2.Texas) }} of the differences in Texas, but only {{ percent(r2.Missouri) }}
-              in Missouri and {{ percent(r2.Michigan) }} in Michigan. In the north, there is no
-              substitute for growing the plants.
+              {{ percent(r2.Texas) }} of the differences in the Texas garden, but only
+              {{ percent(r2.Missouri) }} in Missouri and {{ percent(r2.Michigan) }} in Michigan.
+              Farther north, there is no substitute for growing the plants.
             </p>
           </section>
 
@@ -255,10 +261,16 @@ const prices = both.map((plant) => ({
             <NotebookCell :cell="cells.join" label="From the notebook" />
             <ScatterPlot
               title="Fuel price and winter survival"
-              hint="The best plants are at the lower right. Point at a dot to see its plant."
+              :hint="`${both.length} plants. The best are at the lower right. Point at a dot to see its plant.`"
               :description="`Scatter plot of ${both.length} plants. ${hardy.length} survived every northern trial, and Kanlow has the lowest fuel price of those, at ${dollars(kanlow.price)} a gallon.`"
               :points="prices" :x-axis="survivalAxis" :y-axis="priceAxis"
-            />
+            >
+              <GroupKey class="mt-1" />
+              <template #source>
+                <StudySource :source="fuel" :columns="['MFSP Gal']" />
+                <StudySource :source="panel" :columns="['FRAC_SRV_THREE']" />
+              </template>
+            </ScatterPlot>
           </section>
 
           <section data-view="both">
@@ -275,8 +287,8 @@ const prices = both.map((plant) => ({
                 <thead>
                   <tr>
                     <th scope="col">Plant</th>
-                    <th scope="col">Price per gallon</th>
-                    <th scope="col">Metric tons per hectare</th>
+                    <th scope="col">Ethanol price (US$ per gallon)</th>
+                    <th scope="col">Farm yield (dry metric tons per hectare)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -291,6 +303,10 @@ const prices = both.map((plant) => ({
                 </tbody>
               </table>
             </div>
+            <p class="source">
+              Prices and yields are estimates. Source: <StudySource :source="fuel" />
+              Survival: <StudySource :source="panel" />
+            </p>
             <p>
               {{ secondKanlow.id }} is also Kanlow, and it came to {{ dollars(secondKanlow.price) }}.
               That gap shows how much single plants vary, so treat this list as candidates to test.
@@ -328,9 +344,8 @@ const prices = both.map((plant) => ({
 
 <style scoped src="@/assets/use-case.css"></style>
 <style scoped>
-.btn-success {
-  background-color: #04652f;
-  border-color: #04652f;
+.source {
+  font-size: 0.8125rem;
 }
 .results caption {
   caption-side: top;
