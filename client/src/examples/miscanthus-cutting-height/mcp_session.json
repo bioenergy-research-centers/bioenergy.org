@@ -1,0 +1,34 @@
+{
+ "date": "2026-12-23",
+ "server": "https://mcp.bioenergy.org/mcp",
+ "biomass_records": { "CABBI": 280, "CBI": 253, "GLBRC": 104, "JBEI": 425 },
+ "calls": [
+  {
+   "tool": "search_datasets",
+   "arguments": { "q": "biomass yield" },
+   "total_results": 253
+  },
+  {
+   "tool": "search_datasets",
+   "arguments": { "q": "miscanthus cutting height" },
+   "total_results": 2,
+   "items": [
+    {
+     "uid": "CABBI_10.11578/dc.20251105.9",
+     "title": "Data from \"Approximately 15% of miscanthus yield is lost at current commercial cutting heights in Iowa\"",
+     "repository": "GitHub"
+    },
+    {
+     "uid": "CABBI_10.13012/B2IDB-2546831_V1",
+     "title": "Data for Approximately 15% of Miscanthus Yield is Lost at Current Commercial Cutting Heights in Iowa",
+     "repository": "Illinois Data Bank"
+    }
+   ]
+  },
+  {
+   "tool": "get_dataset",
+   "arguments": { "uid": "CABBI_10.11578/dc.20251105.9" },
+   "dataset_url": "https://doi.org/10.11578/dc.20251105.9"
+  }
+ ]
+}

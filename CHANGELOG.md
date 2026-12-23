@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search results mark what matched the query: title words, a passage of the description,
   matching authors (even when the author list is trimmed), matching contributors, and an
   "Matching fields" line for every other indexed field, so each result says why it matched (#268).
+- Integrations & Use Cases page (`/integrations`), linked from the header as "Use Cases". It
+  features the Populus portal and a how-to (`/use-cases/miscanthus-cutting-height`) that goes
+  from an MCP search to data folders to a Jupyter notebook, with an interactive 3D view (#299).
 
 ### Fixed
 

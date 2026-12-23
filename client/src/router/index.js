@@ -63,6 +63,18 @@ const router = createRouter({
             component:  () => import('../views/McpDocs.vue'),
             meta: { title: 'MCP Docs - Bioenergy.org' }
         },
+        {
+            path: '/integrations',
+            name: 'integrations',
+            component: () => import('../views/IntegrationsView.vue'),
+            meta: { title: 'Integrations & Use Cases - Bioenergy.org' }
+        },
+        {
+            path: '/use-cases/miscanthus-cutting-height',
+            name: 'miscanthusCuttingHeight',
+            component: () => import('../views/use-cases/MiscanthusCuttingHeightView.vue'),
+            meta: { title: 'How much miscanthus is left in the field? - Bioenergy.org' }
+        },
     ]
 });
 

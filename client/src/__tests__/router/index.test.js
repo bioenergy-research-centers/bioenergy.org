@@ -41,4 +41,10 @@ describe('router', () => {
     const mcpDocs = routes.find((r) => r.name === 'mcpDocs');
     expect(mcpDocs.path).toBe('/mcp-docs');
   });
+
+  it('maps the integrations page and its use case', () => {
+    const path = (name) => routes.find((r) => r.name === name).path;
+    expect(path('integrations')).toBe('/integrations');
+    expect(path('miscanthusCuttingHeight')).toBe('/use-cases/miscanthus-cutting-height');
+  });
 });

@@ -102,6 +102,8 @@ These are the principal public portal routes:
 - [About](https://bioenergy.org/about): mission and BRC context.
 - [Contact](https://bioenergy.org/contact): individual user-authorized messages; Turnstile verification applies.
 - [MCP docs](https://bioenergy.org/mcp-docs): MCP connection and tool guidance.
+- [Integrations & Use Cases](https://bioenergy.org/integrations): websites that use Bioenergy.org, and worked examples.
+- [Miscanthus cutting height](https://bioenergy.org/use-cases/miscanthus-cutting-height): worked example from an MCP search to a Jupyter notebook. Its "new field" data is made up.
 
 ## Research centers
 

@@ -214,6 +214,15 @@ docker image rm bioenergyorg-client   # or bioenergyorg-api
 docker compose -f docker-compose.dev.yml build --no-cache client
 ```
 
+### Integrations and use cases
+
+The [Integrations & Use Cases](https://bioenergy.org/integrations) page lists websites that use Bioenergy.org and worked examples. To add one:
+
+1. Add an illustration component (`viewBox="0 0 600 240"`) in `client/src/components/use-cases/`.
+2. Add an entry in `client/src/data/integrations.js`, with an `href` for another website or a `to` route for a page on this one.
+
+Files behind a worked example live in `client/src/examples/`. The page for [miscanthus cutting height](client/src/examples/miscanthus-cutting-height/) reads its code, results and 3D view from the notebook and the JSON file it writes, so re-run the notebook to update the page.
+
 ### Import BRC Data Feeds
 
 - run `docker compose run api node scripts/import_datafeeds.js` from the root folder of the project.
