@@ -1,0 +1,3 @@
+# The notebook cannot download these: both repositories refuse automated requests.
+# They belong to their authors, so they are not kept here. See data/published/README.md.
+data/published/*/

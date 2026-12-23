@@ -81,6 +81,12 @@ const router = createRouter({
             component: () => import('../views/use-cases/SwitchgrassFuelAndWinterView.vue'),
             meta: { title: 'Which switchgrass makes cheap fuel and survives the winter? - Bioenergy.org' }
         },
+        {
+            path: '/use-cases/drought-and-fuel',
+            name: 'droughtAndFuel',
+            component: () => import('../views/use-cases/DroughtAndFuelView.vue'),
+            meta: { title: 'Does drought affect conversion, or only yield? - Bioenergy.org' }
+        },
     ]
 });
 

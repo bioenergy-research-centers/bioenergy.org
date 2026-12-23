@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from an MCP search to data folders to a Jupyter notebook, with an interactive 3D view (#299).
 - A second how-to (`/use-cases/switchgrass-fuel-and-winter`) that joins switchgrass data from
   JBEI and CBI, plant by plant, and shows it on a 3D map (#299).
+- A third how-to (`/use-cases/drought-and-fuel`) that puts GLBRC, JBEI and CABBI drought
+  studies side by side on a crop-by-pretreatment grid, carries each step's prompt alongside
+  the notebook cell that answered it, and ends on the combinations no record covers (#299).
 
 ### Fixed
 

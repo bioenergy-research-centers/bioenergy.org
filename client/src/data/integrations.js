@@ -1,6 +1,7 @@
 // Entries on the Integrations & Use Cases page, in the order shown. Give each one an
 // illustration component (viewBox 0 0 600 240) and either `href` for another website or
 // `to` for a page on this one.
+import DroughtIllustration from '@/components/use-cases/DroughtIllustration.vue';
 import PoplarIllustration from '@/components/use-cases/PoplarIllustration.vue';
 import StubbleIllustration from '@/components/use-cases/StubbleIllustration.vue';
 import SwitchgrassIllustration from '@/components/use-cases/SwitchgrassIllustration.vue';
@@ -14,6 +15,15 @@ export const integrations = [
     action: 'Visit Populus',
     href: 'https://fair.ornl.gov/poplar/',
     illustration: PoplarIllustration,
+  },
+  {
+    id: 'drought-and-fuel',
+    title: 'From three centers to an open research question',
+    byline: 'How-to by Bioenergy.org',
+    blurb: 'Does drought affect conversion, or only yield? Three Bioenergy Research Centers measured it in three crops and reported three different outcomes. Line their data up, and a clear next experiment comes into view.',
+    action: 'Follow the steps',
+    to: { name: 'droughtAndFuel' },
+    illustration: DroughtIllustration,
   },
   {
     id: 'switchgrass-fuel-and-winter',

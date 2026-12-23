@@ -221,7 +221,7 @@ The [Integrations & Use Cases](https://bioenergy.org/integrations) page lists we
 1. Add an illustration component (`viewBox="0 0 600 240"`) in `client/src/components/use-cases/`.
 2. Add an entry in `client/src/data/integrations.js`, with an `href` for another website or a `to` route for a page on this one.
 
-Files behind a worked example live in `client/src/examples/`. The pages for [miscanthus cutting height](client/src/examples/miscanthus-cutting-height/) and [switchgrass fuel and winter survival](client/src/examples/switchgrass-fuel-and-winter/) read their code, results and 3D views from a notebook and the JSON file it writes, so re-run the notebook to update a page. Pages share their styles (`client/src/assets/use-case.css`), the frame for a 3D view (`SceneViewer.vue`) and its camera, lights, labels and height ruler (`client/src/utils/sceneStage.js`).
+Files behind a worked example live in `client/src/examples/`. The pages for [miscanthus cutting height](client/src/examples/miscanthus-cutting-height/), [switchgrass fuel and winter survival](client/src/examples/switchgrass-fuel-and-winter/) and [drought and fuel](client/src/examples/drought-and-fuel/) read their code, results and 3D views from a notebook and the JSON file it writes, so re-run the notebook to update a page. The drought example cannot download its own inputs — both repositories serve files to people rather than to scripts — so its `data/published/` is gitignored and its README records each file's source, license and checksum. Pages share their styles (`client/src/assets/use-case.css`), the frame for a 3D view (`SceneViewer.vue`) and its camera, lights, labels and height ruler (`client/src/utils/sceneStage.js`).
 
 ### Import BRC Data Feeds
 

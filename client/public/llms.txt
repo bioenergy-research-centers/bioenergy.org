@@ -105,6 +105,7 @@ These are the principal public portal routes:
 - [Integrations & Use Cases](https://bioenergy.org/integrations): websites that use Bioenergy.org, and worked examples.
 - [Miscanthus cutting height](https://bioenergy.org/use-cases/miscanthus-cutting-height): worked example from an MCP search to a Jupyter notebook. Its "new field" data is made up.
 - [Switchgrass fuel and winter survival](https://bioenergy.org/use-cases/switchgrass-fuel-and-winter): worked example that joins JBEI and CBI data on the same plants in a Jupyter notebook.
+- [Does drought affect conversion, or only yield?](https://bioenergy.org/use-cases/drought-and-fuel): worked example comparing GLBRC, JBEI and CABBI drought studies on a crop-by-pretreatment grid, with the prompt behind each step.
 
 ## Research centers
 

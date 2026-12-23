@@ -27,6 +27,16 @@ section h3 {
   font-size: 1.0625rem;
   margin: 1.25rem 0;
 }
+/* Marks a block as something to type at an assistant, not prose to read. */
+.ask {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5a6268;
+}
 .calls {
   list-style: none;
   padding: 0;

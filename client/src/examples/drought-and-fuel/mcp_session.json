@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-23",
+ "server": "https://mcp.bioenergy.org/mcp",
+ "drought_records": { "CABBI": 10, "CBI": 21, "GLBRC": 4, "JBEI": 23 },
+ "calls": [
+  {
+   "tool": "search_datasets",
+   "arguments": { "q": "drought" },
+   "total_results": 58
+  },
+  {
+   "tool": "search_datasets",
+   "arguments": { "q": "drought fermentation ethanol" },
+   "total_results": 3,
+   "items": [
+    { "uid": "CABBI_10.13012/B2IDB-6728019_V1" },
+    { "uid": "GLBRC_10.5061/dryad.qnk98sfps" },
+    { "uid": "CABBI_10.13012/B2IDB-9486988_V1" }
+   ]
+  },
+  {
+   "tool": "get_dataset",
+   "arguments": { "uid": "GLBRC_10.5061/dryad.qnk98sfps" },
+   "repository": "Dryad",
+   "dataset_url": null
+  },
+  {
+   "tool": "get_dataset",
+   "arguments": { "uid": "CABBI_10.13012/B2IDB-6728019_V1" },
+   "repository": "Illinois Data Bank",
+   "dataset_url": "https://doi.org/10.13012/B2IDB-6728019_V1"
+  },
+  {
+   "tool": "search_datasets",
+   "arguments": { "q": "sorghum drought saccharification" },
+   "total_results": 2,
+   "items": [
+    { "uid": "JBEI_https://doi.org/10.3389/fpls.2021.747225/full#supplementary-material" },
+    { "uid": "JBEI_https://doi.org/10.1021/acssuschemeng.4c05826" }
+   ]
+  },
+  {
+   "tool": "get_dataset",
+   "arguments": { "uid": "JBEI_https://doi.org/10.1021/acssuschemeng.4c05826" },
+   "repository": null,
+   "dataset_url": "https://doi.org/10.1021/acssuschemeng.4c05826"
+  }
+ ]
+}

@@ -20,7 +20,9 @@ describe('IntegrationsView', () => {
   });
 
   it('lists the portal first, then the how-tos', () => {
-    expect(integrations.map((item) => item.id)).toEqual(['populus', 'switchgrass-fuel-and-winter', 'miscanthus-cutting-height']);
+    expect(integrations.map((item) => item.id)).toEqual([
+      'populus', 'drought-and-fuel', 'switchgrass-fuel-and-winter', 'miscanthus-cutting-height',
+    ]);
   });
 
   it('opens other websites in a new tab', () => {
