@@ -2,6 +2,9 @@ import { mount, RouterLinkStub } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import SwitchgrassFuelAndWinterView from '@/views/use-cases/SwitchgrassFuelAndWinterView.vue';
 
+vi.mock('@/services/DatasetDataService', () => ({
+  default: { getFacets: vi.fn(() => Promise.resolve({ data: { brc: [] } })) },
+}));
 vi.mock('@/views/HeaderView.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/components/use-cases/SwitchgrassMap.vue', () => ({
   default: { name: 'SwitchgrassMap', props: ['plants', 'sources', 'view', 'garden'], template: '<div />' },

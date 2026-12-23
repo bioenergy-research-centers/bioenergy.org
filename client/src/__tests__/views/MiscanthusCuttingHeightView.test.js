@@ -2,6 +2,9 @@ import { mount, RouterLinkStub } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MiscanthusCuttingHeightView from '@/views/use-cases/MiscanthusCuttingHeightView.vue';
 
+vi.mock('@/services/DatasetDataService', () => ({
+  default: { getFacets: vi.fn(() => Promise.resolve({ data: { brc: [] } })) },
+}));
 vi.mock('@/views/HeaderView.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/components/use-cases/StubbleScene.vue', () => ({
   default: { name: 'StubbleScene', props: ['data', 'view', 'cut'], template: '<div />' },

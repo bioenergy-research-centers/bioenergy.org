@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { highlightPython } from '@/utils/highlightPython';
 import { parseNotebook } from '@/utils/notebook';
+import cellsOnly from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.ipynb?cells';
 import notebook from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.ipynb?raw';
 
 describe('parseNotebook', () => {
@@ -31,6 +32,7 @@ describe('parseNotebook', () => {
     const cells = parseNotebook(notebook);
     expect(cells.profile.output).toContain('Cut at 30 cm: 16.5%');
     expect(cells.new.source).toContain('MY_FIELD');
+    expect(cellsOnly).toEqual(cells);
   });
 });
 

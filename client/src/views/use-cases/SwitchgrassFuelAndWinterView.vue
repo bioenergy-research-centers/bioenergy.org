@@ -1,30 +1,27 @@
 <script setup>
 import { computed, ref } from 'vue';
 import HeaderView from '@/views/HeaderView.vue';
-import CenterCounts from '@/components/use-cases/CenterCounts.vue';
 import GardenPicker from '@/components/use-cases/GardenPicker.vue';
 import GroupKey from '@/components/use-cases/GroupKey.vue';
+import LiveCounts from '@/components/use-cases/LiveCounts.vue';
 import NotebookActions from '@/components/use-cases/NotebookActions.vue';
 import NotebookCell from '@/components/use-cases/NotebookCell.vue';
 import ScatterPlot from '@/components/use-cases/ScatterPlot.vue';
 import StudySource from '@/components/use-cases/StudySource.vue';
 import SwitchgrassMap from '@/components/use-cases/SwitchgrassMap.vue';
 import { useStepView } from '@/composables/useStepView';
-import { parseNotebook } from '@/utils/notebook';
 import { GARDENS, GROUP_COLORS, plantList } from '@/utils/switchgrass';
 import data from '@/examples/switchgrass-fuel-and-winter/switchgrass_fuel_and_winter.json';
 import session from '@/examples/switchgrass-fuel-and-winter/mcp_session.json';
-import notebookText from '@/examples/switchgrass-fuel-and-winter/switchgrass_fuel_and_winter.ipynb?raw';
+import cells from '@/examples/switchgrass-fuel-and-winter/switchgrass_fuel_and_winter.ipynb?cells';
 import notebookUrl from '@/examples/switchgrass-fuel-and-winter/switchgrass_fuel_and_winter.ipynb?url';
 
-const cells = parseNotebook(notebookText);
 const view = ref('yield');
 const garden = ref('Texas');
 const steps = useStepView(view);
 
 const [panelSearch, panelRecord, fuelSearch, fuelRecord] = session.calls;
 const [panel, fuel] = data.sources;
-const recordTotal = Object.values(session.switchgrass_records).reduce((sum, count) => sum + count, 0);
 const sessionDate = new Date(`${session.date}T12:00:00`)
   .toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -117,12 +114,8 @@ const prices = both.map((plant) => ({
 
           <section data-view="yield">
             <h3>2. It finds two studies</h3>
-            <p>
-              One search covers all four Bioenergy Research Centers. On {{ sessionDate }},
-              “switchgrass” matched {{ recordTotal }} records:
-            </p>
-            <CenterCounts :counts="session.switchgrass_records" caption="Records matching “switchgrass” at each center" />
-            <p>These are real tool calls from that day:</p>
+            <LiveCounts query="switchgrass" :recorded="session.switchgrass_records" :date="sessionDate" />
+            <p>These are real tool calls, as of {{ sessionDate }}:</p>
             <ol class="calls">
               <li>
                 <code>{{ panelSearch.tool }}("{{ panelSearch.arguments.q }}")</code>

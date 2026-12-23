@@ -1,25 +1,22 @@
 <script setup>
 import { computed, ref } from 'vue';
 import HeaderView from '@/views/HeaderView.vue';
-import CenterCounts from '@/components/use-cases/CenterCounts.vue';
 import CuttingHeightChart from '@/components/use-cases/CuttingHeightChart.vue';
+import LiveCounts from '@/components/use-cases/LiveCounts.vue';
 import NotebookActions from '@/components/use-cases/NotebookActions.vue';
 import NotebookCell from '@/components/use-cases/NotebookCell.vue';
 import StudySource from '@/components/use-cases/StudySource.vue';
 import StubbleScene from '@/components/use-cases/StubbleScene.vue';
 import { useStepView } from '@/composables/useStepView';
-import { parseNotebook } from '@/utils/notebook';
 import data from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.json';
 import session from '@/examples/miscanthus-cutting-height/mcp_session.json';
-import notebookText from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.ipynb?raw';
+import cells from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.ipynb?cells';
 import notebookUrl from '@/examples/miscanthus-cutting-height/miscanthus_cutting_height.ipynb?url';
 
-const cells = parseNotebook(notebookText);
 const view = ref('stand');
 const cut = ref(30);
 
 const [broadSearch, narrowSearch, getDataset] = session.calls;
-const biomassTotal = Object.values(session.biomass_records).reduce((sum, count) => sum + count, 0);
 const sessionDate = new Date(`${session.date}T12:00:00`)
   .toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -72,12 +69,8 @@ const steps = useStepView(view);
 
           <section data-view="stand">
             <h3>2. It finds the data</h3>
-            <p>
-              One search covers all four Bioenergy Research Centers. On {{ sessionDate }},
-              “biomass” matched {{ biomassTotal.toLocaleString('en-US') }} records:
-            </p>
-            <CenterCounts :counts="session.biomass_records" caption="Records matching “biomass” at each center" />
-            <p>So the assistant narrows down. These are real tool calls from that day:</p>
+            <LiveCounts query="biomass" :recorded="session.biomass_records" :date="sessionDate" />
+            <p>So the assistant narrows down. These are real tool calls, as of {{ sessionDate }}:</p>
             <ol class="calls">
               <li>
                 <code>{{ broadSearch.tool }}("{{ broadSearch.arguments.q }}")</code>

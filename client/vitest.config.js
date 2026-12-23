@@ -1,9 +1,10 @@
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, configDefaults } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
+import { notebookCells } from './notebookCells.js';
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), notebookCells],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
